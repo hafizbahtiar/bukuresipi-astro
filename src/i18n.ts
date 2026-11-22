@@ -222,7 +222,7 @@ const ms = {
         title: 'Dasar Privasi - Bukuresipi',
         description: 'Data yang Bukuresipi kumpul, untuk apa, siapa yang memprosesnya, dan cara memadamnya.',
         heading: 'Dasar Privasi',
-        updated: 'Dikemas kini 21 November 2026',
+        updated: 'Dikemas kini 22 November 2026',
         intro: 'Bukuresipi menyimpan resipi dan kedai makan yang anda kongsi dari media sosial. Halaman ini menerangkan data yang kami kumpul, kenapa, dan cara memadamnya. Kami tidak menjual data anda. Aplikasi menunjukkan iklan daripada Google AdMob (lihat di bawah). Pengguna data di bawah Akta Perlindungan Data Peribadi 2010 ialah Tri Digital Niaga (SSM 202603244841), Kuala Lumpur.',
         sections: [
             {
@@ -255,8 +255,8 @@ const ms = {
                 title: 'Siapa yang memproses data', paras: [
                     'Kami menggunakan perkhidmatan ini untuk menjalankan Bukuresipi. Mereka menerima hanya apa yang perlu untuk tugas mereka. Kebanyakannya memproses data di luar Malaysia (contohnya Cloudflare, Google, Command Code dan Resend), di bawah perjanjian dan langkah keselamatan mereka sendiri:',
                 ], items: [
-                    'Cloudflare: pelayan, pangkalan data, storan gambar, dan Workers AI yang membaca siaran dan tangkapan skrin.',
-                    'Command Code (model DeepSeek): membaca teks siaran untuk mengeluarkan resipi atau butiran kedai, dan membaca gambar resit.',
+                    'Cloudflare: pelayan, pangkalan data, storan gambar, dan Workers AI yang menyemak teks siaran dan tangkapan skrin.',
+                    'Command Code (model DeepSeek): membaca teks siaran untuk mengeluarkan resipi atau butiran kedai, dan membaca tangkapan skrin, gambar resit dan gambar hidangan.',
                     'Google Firebase: menghantar notifikasi dan mengukur penggunaan aplikasi. Google Sign-In: log masuk dengan Google.',
                     'Google AdMob: memilih dan menunjukkan iklan di halaman Utama. Kami tidak menghantar data akaun, resipi, kedai atau lokasi anda kepada AdMob. Cara Google menggunakan data: https://policies.google.com/technologies/partner-sites',
                     'Direktori halal JAKIM (halal.gov.my): menerima nama dan negeri kedai sahaja, untuk mencari sijil halalnya. Tiada data anda.',
@@ -336,7 +336,7 @@ const ms = {
                 title: 'Dibina dengan', items: [
                     { name: 'Flutter', detail: 'Aplikasi, BSD.', url: 'https://flutter.dev' },
                     { name: 'Cloudflare', detail: 'Workers, D1, R2 dan Workers AI.', url: 'https://www.cloudflare.com' },
-                    { name: 'DeepSeek (melalui Command Code)', detail: 'AI yang membaca siaran dan resit.', url: 'https://commandcode.ai' },
+                    { name: 'DeepSeek (melalui Command Code)', detail: 'AI yang membaca siaran, tangkapan skrin, resit dan gambar hidangan.', url: 'https://commandcode.ai' },
                     { name: 'Hono', detail: 'API, MIT.', url: 'https://hono.dev' },
                     { name: 'Drizzle ORM', detail: 'Pangkalan data, Apache-2.0.', url: 'https://orm.drizzle.team' },
                     { name: 'Astro', detail: 'Laman web ini, MIT.', url: 'https://astro.build' },
@@ -636,7 +636,7 @@ const en: typeof ms = {
         title: 'Privacy Policy - Bukuresipi',
         description: 'What data Bukuresipi collects, what for, who processes it, and how to delete it.',
         heading: 'Privacy Policy',
-        updated: 'Updated 21 November 2026',
+        updated: 'Updated 22 November 2026',
         intro: 'Bukuresipi saves the recipes and places to eat you share from social media. This page explains what data we collect, why, and how to delete it. We do not sell your data. The app shows ads from Google AdMob (see below). The data user under Malaysia\'s Personal Data Protection Act 2010 is Tri Digital Niaga (SSM 202603244841), Kuala Lumpur.',
         sections: [
             {
@@ -669,8 +669,8 @@ const en: typeof ms = {
                 title: 'Who processes data', paras: [
                     'We use these services to run Bukuresipi. Each gets only what its job needs. Most of them process data outside Malaysia (for example Cloudflare, Google, Command Code and Resend), under their own agreements and safeguards:',
                 ], items: [
-                    'Cloudflare: servers, database, image storage, and Workers AI, which reads posts and screenshots.',
-                    'Command Code (DeepSeek models): reads post text to pull out a recipe or a restaurant\'s details, and reads receipt photos.',
+                    'Cloudflare: servers, database, image storage, and Workers AI, which checks the text of posts and screenshots.',
+                    'Command Code (DeepSeek models): reads post text to pull out a recipe or a restaurant\'s details, and reads screenshots, receipt photos and meal photos.',
                     'Google Firebase: sends notifications and measures app usage. Google Sign-In: signing in with Google.',
                     'Google AdMob: chooses and shows the ads on the Home page. We send AdMob none of your account data, recipes, places or location. How Google uses data: https://policies.google.com/technologies/partner-sites',
                     'JAKIM\'s halal directory (halal.gov.my): gets a restaurant\'s name and state only, to find its halal certificate. None of your data.',
@@ -750,7 +750,7 @@ const en: typeof ms = {
                 title: 'Built with', items: [
                     { name: 'Flutter', detail: 'The app, BSD.', url: 'https://flutter.dev' },
                     { name: 'Cloudflare', detail: 'Workers, D1, R2 and Workers AI.', url: 'https://www.cloudflare.com' },
-                    { name: 'DeepSeek (via Command Code)', detail: 'The AI that reads posts and receipts.', url: 'https://commandcode.ai' },
+                    { name: 'DeepSeek (via Command Code)', detail: 'The AI that reads posts, screenshots, receipts and meal photos.', url: 'https://commandcode.ai' },
                     { name: 'Hono', detail: 'The API, MIT.', url: 'https://hono.dev' },
                     { name: 'Drizzle ORM', detail: 'Database, Apache-2.0.', url: 'https://orm.drizzle.team' },
                     { name: 'Astro', detail: 'This website, MIT.', url: 'https://astro.build' },
