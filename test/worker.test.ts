@@ -27,6 +27,13 @@ test('www redirects to the bare domain, keeping path and query', async () => {
     expect([res.status, res.headers.get('Location')]).toEqual([301, 'https://bukuresipi.com/auth/reset?token=x'])
 })
 
+test('an API call on www reaches the API with its method and body (a redirect would turn the POST into a GET)', async () => {
+    const { api, env } = setup()
+    const req = new Request('https://www.bukuresipi.com/api/v1/auth/forgot-password', { method: 'POST', body: '{"email":"a@b.c"}' })
+    expect(await (await worker.fetch(req, env)).text()).toBe('api')
+    expect([api[0].method, await api[0].text()]).toEqual(['POST', '{"email":"a@b.c"}'])
+})
+
 const android = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Infinix X6731) Chrome/130.0 Mobile', 'Sec-Fetch-Dest': 'document' }
 
 test('a family invite tapped in Android\'s browser goes into the app; no app = the page (web=1)', async () => {
