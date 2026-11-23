@@ -20,11 +20,12 @@ function intoApp(request: Request, url: URL): Response | null {
 export default {
     async fetch(request: Request, env: { ASSETS: Fetcher; API: Fetcher }): Promise<Response> {
         const url = new URL(request.url)
+        // Before the www redirect: a 301 turns a POST into a GET and drops its body.
+        if (url.pathname.startsWith('/api/')) return env.API.fetch(request)
         if (url.hostname === 'www.bukuresipi.com') {
             url.hostname = 'bukuresipi.com'
             return Response.redirect(url.toString(), 301)
         }
-        if (url.pathname.startsWith('/api/')) return env.API.fetch(request)
         const app = intoApp(request, url)
         if (app) return app
         return env.ASSETS.fetch(request)
