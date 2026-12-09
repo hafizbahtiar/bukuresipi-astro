@@ -222,7 +222,7 @@ const ms = {
         title: 'Dasar Privasi - Bukuresipi',
         description: 'Data yang Bukuresipi kumpul, untuk apa, siapa yang memprosesnya, dan cara memadamnya.',
         heading: 'Dasar Privasi',
-        updated: 'Dikemas kini 22 November 2026',
+        updated: 'Dikemas kini 28 November 2026',
         intro: 'Bukuresipi menyimpan resipi dan kedai makan yang anda kongsi dari media sosial. Halaman ini menerangkan data yang kami kumpul, kenapa, dan cara memadamnya. Kami tidak menjual data anda. Aplikasi menunjukkan iklan daripada Google AdMob (lihat di bawah). Pengguna data di bawah Akta Perlindungan Data Peribadi 2010 ialah Tri Digital Niaga (SSM 202603244841), Kuala Lumpur.',
         sections: [
             {
@@ -231,7 +231,7 @@ const ms = {
                     'Log masuk dengan Google: ID akaun Google, emel dan nama anda. Tiada gambar profil, kenalan atau data lain.',
                     'Apa yang anda kongsi: pautan siaran, tangkapan skrin, dan teks yang kami baca daripadanya (kapsyen, keterangan halaman).',
                     'Kandungan anda: resipi, kedai simpanan, nota, senarai beli-belah, penilaian, ulasan, undi, laporan, dan pin peta yang anda letak.',
-                    'Gambar profil: hanya jika anda menambahnya. Hanya anda dan keluarga anda melihatnya.',
+                    'Gambar profil: hanya jika anda menambahnya. Keluarga anda melihatnya, dan pengguna lain yang log masuk melihatnya di simpanan Semua orang anda yang tidak tanpa nama (lihat "Untuk apa").',
                     'Resit: gambar resit kedai makan yang anda tambah, dan apa yang kami baca daripadanya (kedai, alamat, tarikh dan masa, jumlah, serta nama, kuantiti dan harga setiap item). Gambar dipadam sebaik anda menyimpan resit, atau selepas 30 hari jika tidak disimpan. Nombor kad dan nama orang tidak pernah dibaca atau disimpan. Ringkasan perbelanjaan anda hanya ditunjukkan kepada anda, bukan kepada keluarga.',
                     'Peranti yang log masuk: nama dan model peranti, versi Android dan aplikasi, dan bandar anggaran daripada alamat IP (untuk halaman "Peranti log masuk").',
                     'Gambar hidangan (Snap hidangan): dihantar untuk menamakan hidangan dan menganggar kalori, kemudian tidak disimpan. Hidangan, masa dan kalori yang anda simpan kekal dalam akaun anda.',
@@ -248,7 +248,8 @@ const ms = {
                     'Menjadikan siaran yang anda kongsi resipi atau kedai makan, dan menunjukkannya kepada anda.',
                     'Log masuk, keselamatan akaun (contohnya amaran log masuk baharu), dan emel akaun (sahkan emel, set semula kata laluan).',
                     'Berkongsi dengan keluarga anda: ahli keluarga melihat nama anda, kedai dan resipi yang anda tidak tanda "Hanya saya". Emel anda tidak pernah ditunjukkan kepada pengguna lain.',
-                    'Resipi yang anda terbitkan kepada komuniti, dan ulasan anda, boleh dilihat oleh pengguna lain bersama nama anda.',
+                    'Resipi yang anda terbitkan kepada komuniti, dan ulasan anda, boleh dilihat oleh pengguna lain bersama nama anda. Jika anda pilih "tanpa nama", ulasan menunjukkan nama yang disembunyikan (contohnya sa***h).',
+                    'Setiap tempat yang anda simpan ada tahap: Semua orang, Keluarga atau Saya sahaja. Simpanan Semua orang menunjukkan nama, gambar profil dan nota anda pada tempat itu kepada pengguna lain yang log masuk. Jika anda pilih "tanpa nama", mereka hanya nampak nama yang disembunyikan (contohnya sa***h) dan tiada gambar. Keluarga dan Saya sahaja tidak menunjukkan apa-apa kepada pengguna di luar keluarga anda. Pengguna lain boleh melaporkan nota anda; pemilik aplikasi (pengendali Bukuresipi) boleh melihat nama sebenar semasa mengendalikan laporan dan boleh menyembunyikan nota.',
                 ]
             },
             {
@@ -636,7 +637,7 @@ const en: typeof ms = {
         title: 'Privacy Policy - Bukuresipi',
         description: 'What data Bukuresipi collects, what for, who processes it, and how to delete it.',
         heading: 'Privacy Policy',
-        updated: 'Updated 22 November 2026',
+        updated: 'Updated 28 November 2026',
         intro: 'Bukuresipi saves the recipes and places to eat you share from social media. This page explains what data we collect, why, and how to delete it. We do not sell your data. The app shows ads from Google AdMob (see below). The data user under Malaysia\'s Personal Data Protection Act 2010 is Tri Digital Niaga (SSM 202603244841), Kuala Lumpur.',
         sections: [
             {
@@ -645,7 +646,7 @@ const en: typeof ms = {
                     'Sign in with Google: your Google account ID, email and name. No profile photo, contacts or anything else.',
                     'What you share: post links, screenshots, and the text we read from them (captions, page descriptions).',
                     'Your content: recipes, saved places, notes, shopping lists, ratings, reviews, votes, reports, and map pins you place.',
-                    'Profile photo: only if you add one. Only you and your family see it.',
+                    'Profile photo: only if you add one. Your family sees it, and so do other signed-in users on your non-anonymous Everyone saves (see "What we use it for").',
                     'Receipts: the photo of a restaurant receipt you add, and what we read from it (shop, address, date and time, total, and each item\'s name, quantity and price). The photo is deleted once you save the receipt, or after 30 days if you don\'t. Card numbers and the names of people are never read or stored. Your spending summary is shown only to you, never to your family.',
                     'Signed-in devices: device name and model, Android and app version, and an approximate city from your IP address (for the "Signed-in devices" page).',
                     'Meal photos (Snap a meal): sent to name the dishes and estimate calories, then not kept. The meals, times and calories you save stay in your account.',
@@ -662,7 +663,8 @@ const en: typeof ms = {
                     'Turning the posts you share into recipes or places to eat, and showing them to you.',
                     'Sign-in, account security (for example new sign-in alerts), and account emails (confirm email, reset password).',
                     'Sharing with your family: members see your name, and the places and recipes you did not mark "Only me". Your email is never shown to other users.',
-                    'Recipes you publish to the community, and your reviews, can be seen by other users with your name.',
+                    'Recipes you publish to the community, and your reviews, can be seen by other users with your name. If you choose "anonymous", a review shows a masked name (for example sa***h) instead.',
+                    'Every place you save has a level: Everyone, Family or Only me. An Everyone save shows your name, profile photo and note on that place to other signed-in users. If you choose "anonymous", they see only a masked name (for example sa***h) and no photo. Family and Only me show nothing to people outside your family. Other users can report your note; the app\'s owner (the operator of Bukuresipi) can see real names when handling reports and can hide a note.',
                 ]
             },
             {
