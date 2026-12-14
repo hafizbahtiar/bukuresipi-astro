@@ -5,9 +5,8 @@
 <html>
 <head>
 <meta charset="utf-8" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Familjen+Grotesk:wght@400;500;600;700&display=block" rel="stylesheet" />
+
+
 <style>
     :root {
         --pandan: #2f6b3b; --pandan-deep: #1e4626; --pandan-mist: #eaf1e4; --ink: #1c2a20; --ink-soft: #536054;
@@ -115,6 +114,8 @@
     .end .pill { margin-top: 40px; padding: 14px 28px; border: 3px solid var(--ink); border-radius: 6px; font-size: 28px; font-weight: 700; }
     .end .pill small { font-weight: 500; color: var(--ink-soft); }
 </style>
+<link rel="stylesheet" href="video-ui.css" />
+<script src="video-ui.js"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -153,6 +154,7 @@ const ICON = {
 
 let $ = {}
 function init(d) {
+    const ui = videoUI(d.lang)
     const v = V[d.lang], nb = d.nb
     const lines = nb.lines.map(([q, r]) => `- ${q}${r}`)
     document.documentElement.lang = d.lang
@@ -172,7 +174,7 @@ function init(d) {
                 <div class="app"><div class="ico" style="background:#8a8f8b">${ICON.link}</div>${v.apps[3]}</div>
             </div></div>
         </div>
-        <div class="scr app-scr" id="s2">
+        <div class="scr app-scr import" id="s2">
             <div class="top"><span class="mk">${d.logo}</span><b>bukuresipi</b></div>
             <div class="status" id="status"></div>
             <div class="clip"><div class="who">@dapur.makteh</div>
@@ -182,21 +184,15 @@ function init(d) {
             </div>
             <div class="chips"><span class="chip" id="chip1">${v.recipe}</span><span class="chip p" id="chip2">${v.place}</span></div>
         </div>
-        <div class="scr app-scr book" id="s3">
-            <div class="top"><span class="mk">${d.logo}</span><b>bukuresipi</b></div>
+        <div class="scr app-scr book recipe" id="s3">
+            ${ui.recipe}
             <div class="dish">${nb.dish}</div><div class="under" id="under"></div>
-            <div class="lbl">${v.book}</div>
-            ${nb.lines.map(([q, r], i) => `<div class="row" id="r${i}" style="top:${240 + i * 40}px"><b>${q}</b>${r}</div>`).join('')}
+
+            ${nb.lines.map(([q, r], i) => `<div class="row" id="r${i}" style="top:${477 + i * 54}px"><b>${q}</b>${r}</div>`).join('')}
             <div class="gap" id="gap">✎ ${nb.gap}</div>
         </div>
         <div class="scr map" id="s4">
-            <svg class="city" viewBox="0 0 376 836" preserveAspectRatio="none">
-                <rect x="24" y="120" width="120" height="150" rx="10" fill="#d5e4c8"/><rect x="230" y="90" width="130" height="110" rx="10" fill="#dfe6d6"/>
-                <rect x="250" y="420" width="110" height="160" rx="10" fill="#d5e4c8"/><rect x="20" y="430" width="140" height="120" rx="10" fill="#dfe6d6"/>
-                <path d="M-20 600 C 90 560, 160 650, 400 590" stroke="#c6dbef" stroke-width="34" fill="none"/>
-                <path d="M188 -10 V 846 M -10 330 H 386 M -10 220 C 120 240, 260 180, 386 250" stroke="#fff" stroke-width="16" fill="none"/>
-                <path d="M60 -10 V 846 M 320 -10 V 846 M -10 470 H 386" stroke="#fff" stroke-width="8" fill="none"/>
-            </svg>
+            <div class="city"></div>${ui.map()}
             <div class="pin" id="pin"><div class="shadow" id="pinShadow"></div><div id="pinHead">${ICON.pin}</div></div>
             <div class="card" id="card"><h5>${nb.place}</h5><div class="area">${nb.area}</div>
                 <div class="quote">${nb.halal}</div><div class="src">ⓘ ${nb.halalSource}</div></div>

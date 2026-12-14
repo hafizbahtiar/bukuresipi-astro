@@ -3,7 +3,7 @@
 <html>
 <head>
 <meta charset="utf-8" />
-<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Familjen+Grotesk:wght@400;500;600;700&display=block" rel="stylesheet" />
+
 <link rel="stylesheet" href="../video-kit.css" />
 <style>
     .cam { background: #141614; }
@@ -35,12 +35,23 @@
     .top3 { position: absolute; left: 66px; right: 18px; }
     .top3 b { font-size: 18px; } .top3 small { display: block; font-size: 14px; color: var(--ink-soft); }
     .only { position: absolute; left: 66px; top: 730px; font-size: 15px; color: var(--ink-soft); font-weight: 600; }
+    .screen #s3 .segments {top:106px}
+    .screen #s3 .page-title {font-size:30px}
+    .big,.bars,.top3,.only,.h,.help,.field,.item {left:18px}
+    .big {top:166px}
+    .bars {background:repeating-linear-gradient(#e3e9e4 0 1px,transparent 1px 43px);gap:10px}
+    .bars::after {content:'';position:absolute;inset:48px 0 auto;border-top:3px dashed #e5b324}
+    .bars::before {content:'RM 400';position:absolute;top:17px;left:0;z-index:1;font-weight:700;background:#fff3bc;border-radius:10px;padding:3px 8px}
+    .top3 {padding:6px 14px;border:1px solid #d6e4d6;border-radius:15px}
+    .only {top:700px}
 </style>
+<link rel="stylesheet" href="../video-ui.css" />
+<script src="../video-ui.js"></script>
 </head>
 <body>
 <div id="root"></div>
 <script>
-const DURATION = 20, POSTER = 9.2
+const DURATION = 20, POSTER = 15.6
 const CUES = [
     { t: 0.3, kind: 'whoosh', dur: 0.8 }, { t: 0.6, kind: 'marker', dur: 0.55 },
     { t: 4.4, kind: 'tap' }, { t: 4.45, kind: 'thud' },
@@ -64,7 +75,7 @@ const ITEMS = [['2 Nasi campur', '19.00'], ['2 Teh o ais', '5.60'], ['1 Ayam gor
 const BARS = [0.55, 0.7, 0.48, 0.82, 0.64, 0.9]
 const TOP = [[SHOP, 4], ['Nasi Kerabu Kak Yah', 3], ['Warung Mak Teh', 2]]
 
-const screens = (d, v) => `
+const screens = (d, v, ui = videoUI(d.lang)) => `
     <div class="scr cam" id="s1">
         <div class="paper"><div class="c"><b>${SHOP.toUpperCase()}</b><br>No 12, Jalan Besar<br>43000 Kajang</div><hr>
             <div class="r"><span>08/11/2026</span><span>13:42</span></div><hr>
@@ -75,7 +86,7 @@ const screens = (d, v) => `
         <div class="shutter" id="shutter"><div></div></div><div class="flash" id="flash"></div>
     </div>
     <div class="scr app-scr" id="s2">
-        <div class="top"><span class="mk">${d.logo}</span><b>bukuresipi</b></div>
+        ${ui.header(ui.tr('Semak resit','Review receipt'))}
         <div class="h" id="status"></div><div class="help" id="help">${v.check}</div>
         <div class="field" id="f0" style="top:236px"><small>${v.place}</small><b>${SHOP}</b></div>
         <div class="field" id="f1" style="top:306px"><small>${v.date}</small><b>${v.dateVal}</b></div>
@@ -85,7 +96,9 @@ const screens = (d, v) => `
         <div class="snack" id="snack">${v.saved}</div>
     </div>
     <div class="scr app-scr" id="s3">
-        <div class="top"><span class="mk">${d.logo}</span><b>bukuresipi</b></div>
+        <div class="page-title">${ui.tr('Resit dan perbelanjaan','Receipts and spending')}</div>
+        ${ui.tabs(ui.tr('Resit','Receipts'),ui.tr('Kalori','Calories'))}
+        ${ui.nav(3)}
         <div class="big"><small>${v.month}</small><b id="sum">RM 0.00</b></div>
         <div class="bars">${BARS.map((h, i) => `<div><i id="bar${i}" style="height:${h * 85}%"></i>${v.months[i]}</div>`).join('')}</div>
         ${TOP.map(([n, c], i) => `<div class="top3" id="t${i}" style="top:${490 + i * 64}px"><b>${i + 1}. ${n}</b><small>${c} ${v.visits}</small></div>`).join('')}

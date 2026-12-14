@@ -3,7 +3,7 @@
 <html>
 <head>
 <meta charset="utf-8" />
-<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Familjen+Grotesk:wght@400;500;600;700&display=block" rel="stylesheet" />
+
 <link rel="stylesheet" href="../video-kit.css" />
 <style>
     .bar { position: absolute; left: 16px; right: 16px; top: 58px; height: 54px; border-radius: 27px; background: var(--paper-raised);
@@ -25,7 +25,11 @@
     .count { position: absolute; left: 16px; top: 62px; padding: 10px 16px; border-radius: 999px; background: var(--paper-raised); font-size: 17px; font-weight: 700;
         box-shadow: 0 6px 16px -8px rgba(28,42,32,.45); z-index: 3; }
     .branch { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; border: 5px solid var(--margin); }
+    #progress { position:absolute;left:20px;right:20px;top:109px;height:3px;background:var(--pandan);transform-origin:left }
+    .map .peek { padding-bottom:94px }
 </style>
+<link rel="stylesheet" href="../video-ui.css" />
+<script src="../video-ui.js"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -43,25 +47,27 @@ const CUES = [
 const V = {
     ms: { search: 'Cari dalam peta', query: 'nasi kerabu', area: 'Kota Bharu, Kelantan', save: 'Simpan ke buku saya', saved: '✓ Disimpan ke buku anda',
         count: '📖 12 kedai', branches: '3 cawangan · terdekat 0.8 km' },
-    en: { search: 'Search your map', query: 'nasi kerabu', area: 'Kota Bharu, Kelantan', save: 'Save to my book', saved: '✓ Saved to your book',
+    en: { search: 'Search the map', query: 'nasi kerabu', area: 'Kota Bharu, Kelantan', save: 'Save to my book', saved: '✓ Saved to your book',
         count: '📖 12 places', branches: '3 branches · nearest 0.8 km' },
 }
 const SHOPS = [['Nasi Kerabu Kak Yah', 'Jalan Hospital', '0.8 km'], ['Nasi Kerabu Tok Wan', 'Wakaf Che Yeh', '1.6 km'], ['Kerabu Mek Na', 'Pasar Siti Khadijah', '2.3 km']]
 // Other saved places on the zoomed-out map, and the new place's branches (screen pixels).
-const OTHERS = [[96, 250, 11.8], [290, 160, 12.1], [250, 520, 12.4]]
+const OTHERS = [[96, 250, 11.8], [250, 191, 12.1], [250, 520, 12.4]]
 const BRANCHES = [[120, 470], [300, 380]]
 
-const screens = (d, v) => `
+const screens = (d, v, ui = videoUI(d.lang)) => `
     <div class="scr map" id="s1">${ICON.city}
-        <div class="bar">${ICON.search}<span id="typed"></span></div>
+        ${ui.map(true)}
+        <div class="sheet peek"><div class="grab"></div><h3>${ui.tr('Dekat saya','Near me')}</h3></div>
+        <div id="progress"></div>
         <div class="results" id="results">${SHOPS.map(([n, a, km], i) => `<div class="res" id="res${i}"><span class="dot">🍛</span><span><b>${n}</b><small>${a}</small></span><span class="km">${km}</span></div>`).join('')}</div>
     </div>
-    <div class="scr map" id="s2">${ICON.city}
+    <div class="scr map" id="s2">${ICON.city}${ui.map()}
         <div class="pin" id="newPin" style="left:188px;top:330px">${ICON.pin()}</div>
         <div class="card sheet" id="card"><div class="grab"></div><h5>${SHOPS[0][0]}</h5><div class="area">${SHOPS[0][1]}, ${v.area}</div>
             <div class="save" id="saveBtn">${v.save}<div class="save done" id="savedBtn">${v.saved}</div></div></div>
     </div>
-    <div class="scr map" id="s3"><div id="zoom" style="position:absolute;inset:0">${ICON.city}</div>
+    <div class="scr map" id="s3"><div id="zoom" style="position:absolute;inset:0">${ICON.city}</div>${ui.map()}
         <div class="count" id="count">${v.count}</div>
         ${OTHERS.map(([x, y], i) => `<div class="pin" id="o${i}" style="left:${x}px;top:${y}px">${ICON.pin()}</div>`).join('')}
         ${BRANCHES.map(([x, y], i) => `<div class="branch" id="b${i}" style="left:${x}px;top:${y}px"></div>`).join('')}
@@ -72,7 +78,7 @@ const screens = (d, v) => `
 
 const FINGER = [
     [{ t: 2.0, x: 200, y: 600 }, { t: 2.6, x: 180, y: 85 }, { t: 3.9, x: 180, y: 85 }, { t: 4.8, x: 150, y: 152 }, { t: 5.6, x: 150, y: 152 }],
-    [{ t: 7.6, x: 220, y: 700 }, { t: 8.4, x: 188, y: 778 }, { t: 9.2, x: 188, y: 778 }],
+    [{ t: 7.6, x: 220, y: 700 }, { t: 8.4, x: 188, y: 701 }, { t: 9.2, x: 188, y: 701 }],
 ]
 const TAPS = [2.6, 5.2, 8.4]
 
@@ -80,6 +86,7 @@ function scene(t) {
     // 1: type the dish, the nearest places drop down, tap the first.
     const n = Math.round(clamp((t - 2.85) / 0.9) * $.v.query.length)
     $.typed.innerHTML = t < 2.6 ? $.v.search : `<span class="q">${$.v.query.slice(0, n)}</span><span class="caret" style="opacity:${Math.floor(t * 2.5) % 2 || n < $.v.query.length ? 1 : 0}"></span>`
+    S($.progress, { opacity: t >= 3.45 && t < 4 ? 1 : 0, transform: `scaleX(${out3(p(t, 3.45, 0.55))})` })
     const r = out3(p(t, 4.0, 0.45))
     S($.results, { opacity: r, transform: `scaleY(${0.6 + 0.4 * r})` })
     $.res0.style.background = t >= 5.2 ? 'var(--pandan-mist)' : ''
@@ -87,7 +94,7 @@ function scene(t) {
     // 2: its pin drops, the card rises, Save turns into Saved.
     const drop = p(t, 6.6, 0.6)
     S($.newPin, { transform: `translateY(${drop > 0 ? (1 - back(drop)) * -260 : -400}px)` })
-    S($.card, { transform: `translateY(${(1 - out3(p(t, 7.0, 0.5))) * 300}px)` })
+    S($.card, { transform: `translateY(${(1 - out3(p(t, 7.0, 0.5))) * 350}px)` })
     S($.saveBtn, { transform: `scale(${1 - Math.sin(p(t, 8.4, 0.3) * Math.PI) * 0.06})` })
     S($.savedBtn, { opacity: out3(p(t, 8.55, 0.3)) })
 
@@ -97,7 +104,7 @@ function scene(t) {
     for (const [i, [, , at]] of OTHERS.entries()) S($['o' + i], pop(t, at))
     for (let i = 0; i < BRANCHES.length; i++) S($['b' + i], pop(t, 13.4 + i * 0.25))
     S($.mine, { transform: `scale(${1 + Math.sin(clamp((t - 13.2) / 0.5) * Math.PI) * 0.25})` })
-    S($.card3, { transform: `translateY(${(1 - out3(p(t, 13.2, 0.5))) * 200}px)` })
+    S($.card3, { transform: `translateY(${(1 - out3(p(t, 13.2, 0.5))) * 350}px)` })
 }
 </script>
 <script src="../video-kit.js"></script>
