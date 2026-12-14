@@ -74,7 +74,7 @@ try {
         const s = t(lang).home
         await send('Page.navigate', { url: `file://${import.meta.dir}/${job.page}` })
         for (let i = 0; i < 50 && !(await evaluate('typeof init === "function" && document.readyState === "complete"').catch(() => false)); i++) await Bun.sleep(100)
-        const data = { lang, footer: s.footer, soon: s.soon, logo, ...job.data(s) }
+        const data = { lang, footer: s.footer, install: s.install, logo, ...job.data(s) }
         await evaluate(`init(${JSON.stringify(data)}); window.ready`)
         const duration: number = await evaluate('DURATION')
         const audio = `${profile}/soundtrack.wav`

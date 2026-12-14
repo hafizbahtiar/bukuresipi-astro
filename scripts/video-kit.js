@@ -42,7 +42,7 @@ function init(d) {
     <div class="abs phone" id="phone"><div class="screen"><div class="notch"></div>${screens(d, v)}</div></div>
     <div class="abs ripple" id="ripple"></div><div class="abs finger" id="finger"></div>
     <div class="abs end" id="end"><span class="mk">${d.logo}</span><div class="word">bukuresipi</div><div class="tag">${d.footer}</div>
-        <div class="pill">Android <small>· ${d.soon}</small></div></div>`
+        <div class="pill">${d.install}</div></div>`
     for (const el of document.querySelectorAll('[id]')) $[el.id] = el
     $.v = v
     window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => true)

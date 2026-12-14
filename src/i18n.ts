@@ -4,8 +4,7 @@ export type Lang = (typeof LANGS)[number]
 
 export const SITE = 'https://bukuresipi.com'
 export const CONTACT = 'hafiz@hafizbahtiar.com'
-/** Store link: null = not published yet ("coming soon"). Set at launch. Android only: no iPhone version for now. */
-export const STORES = { play: null as string | null }
+export const STORES = { play: 'https://play.google.com/store/apps/details?id=com.bukuresipi' }
 
 /** URL path of a page in a language: ('/auth/reset', 'en') -> '/en/auth/reset'. */
 export const pathIn = (path: string, lang: Lang) => (lang === 'en' ? (path === '/' ? '/en' : `/en${path}`) : path)
@@ -22,7 +21,7 @@ const ms = {
         eyebrow: "Dari dapur ke kedai makan",
         h1: "Nak masak apa? Nak makan di mana?",
         lead: "Jumpa resipi atau kedai menarik semasa skrol? Kongsi pautan atau tangkapan skrin ke Bukuresipi. Bila tiba waktu makan, cari resipi ikut bahan di dapur atau buka peta untuk pilih kedai.",
-        soon: 'Tidak lama lagi',
+        install: 'Dapatkan Bukuresipi di Google Play',
         play: 'Google Play',
         notebook: {
             dish: 'Ayam masak merah',
@@ -119,34 +118,20 @@ const ms = {
             ['Apa yang boleh saya kongsi?', 'Pautan TikTok, Instagram, Facebook, YouTube, Google Maps dan laman web resipi, atau tangkap layar daripada mana-mana aplikasi.'],
             ['Adakah maklumat halal disahkan?', 'Bukuresipi menunjukkan dua perkara berasingan: apa yang kedai atau hantaran itu sendiri katakan, berserta sumbernya; dan, jika dijumpai, premis itu dalam direktori halal awam JAKIM, dengan tarikh tamat sijil dan pautan untuk semak sendiri. Kami bukan badan pensijilan, dan data boleh lapuk. Semak sijil halal yang dipamerkan di premis.'],
             ['Bagaimana kalau hantaran tak lengkap?', 'Jika resipi berjaya dibaca, semak dan lengkapkan bahagian yang kurang. Jika pautan gagal dibaca, cuba kongsi tangkapan skrin.'],
-            ['Bila aplikasi dilancarkan?', 'Versi Android sedang diuji, dan butang Google Play di halaman ini akan aktif sebaik sahaja ia tersedia.'],
+            ['Di mana saya boleh muat turun Bukuresipi?', 'Bukuresipi kini tersedia untuk Android. Tekan butang Google Play di halaman ini untuk memasang aplikasi.'],
             ['Ada versi iPhone?', 'Belum buat masa ini. Versi iPhone memerlukan akaun pembangun Apple yang berbayar, jadi kami akan mulakan apabila ada penaja.'],
             ['Bukuresipi percuma?', 'Ya. Aplikasi ini percuma, dan ada iklan di halaman Utama yang membantu menampung kosnya.'],
             ['Resipi atau resepi?', 'Kami menggunakan ejaan “resipi” dalam aplikasi. Anda boleh simpan pelbagai jenis resipi seperti lauk, kek, kuih dan minuman.'],
             ['Bahasa apa yang disokong?', 'Bahasa Melayu dan Inggeris. Resipi disimpan dalam bahasa asal hantaran. Pilih tema cerah atau gelap dalam tetapan.'],
         ],
         ctaTitle: "Cuba dengan resipi kegemaran anda",
-        ctaText: 'Versi Android sedang diuji.',
+        ctaText: 'Pasang Bukuresipi di Google Play. Buka resipi yang anda suka, tekan Kongsi dan pilih Bukuresipi.',
         footer: "Resipi dan tempat makan dari media sosial, tersimpan di satu tempat.",
         footerTop: 'Kembali ke atas',
         footerDelete: 'Padam akaun',
         footerCredits: 'Penghargaan',
         footerPrivacy: 'Privasi',
         footerTerms: 'Terma',
-        tester: {
-            title: 'Jadi tester Android',
-            text: 'Kami sedang cari tester untuk versi Android. Tinggalkan emel akaun Google (Gmail) anda: Google Play hantar jemputan bila build sedia.',
-            label: 'Emel akaun Google',
-            placeholder: 'nama@gmail.com',
-            button: 'Daftar sebagai tester',
-            note: 'Android sahaja buat masa ini; tiada versi iPhone lagi.',
-            invalid: 'Masukkan alamat emel yang sah.',
-            done: 'Terima kasih! Anda dalam senarai. Jemputan datang dari Google Play ke emel ini.',
-            disposable: 'Gunakan emel tetap, bukan emel sementara.',
-            rate: 'Terlalu banyak cubaan. Cuba lagi sebentar.',
-            network: 'Tidak dapat dihantar. Semak sambungan anda dan cuba lagi.',
-            hero: 'Jadi tester Android',
-        },
     },
     terms: {
         title: 'Terma Penggunaan - Bukuresipi',
@@ -233,7 +218,7 @@ const ms = {
         title: 'Dasar Privasi - Bukuresipi',
         description: 'Data yang Bukuresipi kumpul, untuk apa, siapa yang memprosesnya, dan cara memadamnya.',
         heading: 'Dasar Privasi',
-        updated: 'Dikemas kini 28 November 2026',
+        updated: 'Dikemas kini 14 Disember 2026',
         intro: 'Bukuresipi menyimpan resipi dan kedai makan yang anda kongsi dari media sosial. Halaman ini menerangkan data yang kami kumpul, kenapa, dan cara memadamnya. Kami tidak menjual data anda. Aplikasi menunjukkan iklan daripada Google AdMob (lihat di bawah). Pengguna data di bawah Akta Perlindungan Data Peribadi 2010 ialah Tri Digital Niaga (SSM 202603244841), Kuala Lumpur.',
         sections: [
             {
@@ -244,14 +229,16 @@ const ms = {
                     'Kandungan anda: resipi, kedai simpanan, nota, senarai beli-belah, penilaian, ulasan, undi, laporan, dan pin peta yang anda letak.',
                     'Gambar profil: hanya jika anda menambahnya. Keluarga anda melihatnya, dan pengguna lain yang log masuk melihatnya di simpanan Semua orang anda yang tidak tanpa nama (lihat "Untuk apa").',
                     'Resit: gambar resit kedai makan yang anda tambah, dan apa yang kami baca daripadanya (kedai, alamat, tarikh dan masa, jumlah, serta nama, kuantiti dan harga setiap item). Gambar dipadam sebaik anda menyimpan resit, atau selepas 30 hari jika tidak disimpan. Nombor kad dan nama orang tidak pernah dibaca atau disimpan. Ringkasan perbelanjaan anda hanya ditunjukkan kepada anda, bukan kepada keluarga.',
+                    'Passkey: jika anda menambah passkey, kami menyimpan ID kelayakan, kunci awam, nama passkey dan maklumat teknikal untuk log masuk.',
+                    'Butiran e-Invois yang anda simpan untuk disalin ke borang peniaga disimpan pada peranti anda. Maklumat yang anda masukkan di laman peniaga dihantar kepada peniaga.',
                     'Peranti yang log masuk: nama dan model peranti, versi Android dan aplikasi, dan bandar anggaran daripada alamat IP (untuk halaman "Peranti log masuk").',
                     'Gambar hidangan (Snap hidangan): dihantar untuk menamakan hidangan dan menganggar kalori, kemudian tidak disimpan. Hidangan, masa dan kalori yang anda simpan kekal dalam akaun anda.',
                     'Bahagi bil: nama yang anda taip untuk orang yang berkongsi resit. Mereka tidak perlu akaun; nama itu dipadam bersama resit.',
                     'Token notifikasi (Firebase), untuk menghantar notifikasi kepada telefon anda.',
                     'Penggunaan aplikasi (Google Analytics for Firebase): skrin yang dibuka, model dan versi peranti, serta ID pemasangan aplikasi. Tiada emel, resipi atau kedai anda.',
                     'Iklan (Google AdMob): ID pengiklanan peranti, maklumat peranti dan aplikasi, serta interaksi dengan iklan, untuk menunjukkan dan mengukur iklan. Di tempat yang undang-undang memerlukannya, aplikasi meminta persetujuan anda dahulu (Google UMP). Anda boleh menetapkan semula atau memadam ID pengiklanan dalam tetapan Android.',
-                    'Lokasi: hanya semasa anda mencari di peta. Untuk carian yang anda hantar, kami simpan kata carian, bilangan hasil dan kawasan (dibundarkan kira-kira 1 km) selama 90 hari, untuk mengetahui kedai yang perlu ditambah.',
-                    'Borang tester di laman ini: emel yang anda masukkan.',
+                    'Dengan izin anda, Utama dan Peta menggunakan lokasi untuk mencari kedai makan dan pasar berdekatan serta menunjukkan jarak. Untuk carian yang anda hantar, kami simpan kata carian, bilangan hasil dan kawasan (dibundarkan kira-kira 1 km) selama 90 hari, untuk mengetahui kedai yang perlu ditambah.',
+                    'Jika anda pernah mendaftar untuk menguji aplikasi, kami menerima alamat e-mel yang anda masukkan.',
                 ]
             },
             {
@@ -340,7 +327,7 @@ const ms = {
                     { name: 'Parallel', detail: 'Carian web untuk alamat cawangan.', url: 'https://parallel.ai' },
                     { name: 'TinyFish', detail: 'Carian web dan bacaan halaman.', url: 'https://www.tinyfish.ai' },
                     { name: 'GrabMaps (Amazon Location Service)', detail: 'Mencari kedai mengikut nama.', url: 'https://aws.amazon.com/location/' },
-                    { name: 'malaysia-postcodes', detail: 'Poskod, bandar dan negeri, MIT.', url: 'https://www.npmjs.com/package/malaysia-postcodes' },
+                    { name: 'malaysia-postcodes', detail: 'Poskod, bandar dan negeri, MIT.', url: 'https://github.com/AsyrafHussin/npm-malaysia-postcodes' },
                     { name: 'Direktori Halal Malaysia (JAKIM)', detail: 'Sijil halal premis, daripada direktori awam. Bukan pengesahan oleh JAKIM.', url: 'https://www.halal.gov.my' },
                 ]
             },
@@ -366,6 +353,7 @@ const ms = {
         expired: 'Pautan ini sudah tamat atau telah digunakan.',
         rate: 'Terlalu banyak cubaan. Cuba lagi dalam seminit.',
         network: 'Tidak dapat menghubungi Bukuresipi. Semak sambungan internet dan cuba lagi.',
+        scriptNote: 'Borang memerlukan JavaScript. Jika borang tidak muncul, aktifkan JavaScript dan buka semula pautan asal.',
         working: 'Sebentar...',
         verify: {
             title: 'Sahkan emel',
@@ -450,7 +438,7 @@ const en: typeof ms = {
         eyebrow: "From your kitchen to the local kopitiam",
         h1: "Cooking tonight or heading out?",
         lead: "Share a link or screenshot with Bukuresipi. Find a recipe using what’s in your kitchen, pick a nearby spot on the map or scan a receipt to track spending.",
-        soon: 'Coming soon',
+        install: 'Get Bukuresipi on Google Play',
         play: 'Google Play',
         notebook: {
             dish: 'Ayam masak merah',
@@ -546,34 +534,20 @@ const en: typeof ms = {
             ['What can I share?', 'Links from TikTok, Instagram, Facebook, YouTube, Google Maps and recipe websites, or a screenshot from any app.'],
             ['Is the halal information verified?', 'Bukuresipi shows two separate things: what the restaurant or post itself says, with its source; and, when found, the premises in JAKIM\'s public halal directory, with the certificate\'s expiry date and a link to check it yourself. We are not a certification body, and the data can be out of date. Check the halal certificate displayed at the premises.'],
             ['What if a post is incomplete?', 'If a recipe was found, review it and fill in any gaps. If the link could not be read, try sharing a screenshot.'],
-            ['When does the app launch?', 'The Android version is in testing, and the Google Play button on this page goes live as soon as it is available.'],
+            ['Where can I download Bukuresipi?', 'Bukuresipi is available for Android. Use the Google Play button on this page to install it.'],
             ['Is there an iPhone version?', "Not for now. An iPhone version needs a paid Apple developer account, so we'll start once we have a sponsor."],
             ['Is Bukuresipi free?', 'Yes. The app is free, with ads on the Home page to help cover its costs.'],
             ['Is it for Malaysian recipes only?', 'No. You can save many kinds of recipes, including Malaysian lauk, cakes, kuih, desserts or drinks, in Malay or English.'],
             ['Which languages are supported?', 'Malay and English. Recipes stay in the language of the original post. You can also choose a light or dark theme in Settings.'],
         ],
         ctaTitle: "Try it with a favourite recipe",
-        ctaText: 'The Android build is in testing.',
+        ctaText: 'Install Bukuresipi from Google Play. Open a favourite recipe, tap Share and choose Bukuresipi.',
         footer: "Recipes and places to eat from social media, kept in one place.",
         footerTop: 'Back to top',
         footerDelete: 'Delete account',
         footerCredits: 'Credits',
         footerPrivacy: 'Privacy',
         footerTerms: 'Terms',
-        tester: {
-            title: 'Become an Android tester',
-            text: 'We are looking for testers for the Android build. Leave your Google (Gmail) account email: Google Play sends the invite when the build is ready.',
-            label: 'Google account email',
-            placeholder: 'you@gmail.com',
-            button: 'Join as a tester',
-            note: 'Android only for now; no iPhone version yet.',
-            invalid: 'Enter a valid email address.',
-            done: "Thanks! You're on the list. The invite comes from Google Play to this email.",
-            disposable: 'Use a permanent email address, not a temporary one.',
-            rate: 'Too many tries. Try again in a moment.',
-            network: "Couldn't send. Check your connection and try again.",
-            hero: 'Join the Android beta',
-        },
     },
     terms: {
         title: 'Terms of Use - Bukuresipi',
@@ -660,7 +634,7 @@ const en: typeof ms = {
         title: 'Privacy Policy - Bukuresipi',
         description: 'What data Bukuresipi collects, what for, who processes it, and how to delete it.',
         heading: 'Privacy Policy',
-        updated: 'Updated 28 November 2026',
+        updated: 'Updated 14 December 2026',
         intro: 'Bukuresipi saves the recipes and places to eat you share from social media. This page explains what data we collect, why, and how to delete it. We do not sell your data. The app shows ads from Google AdMob (see below). The data user under Malaysia\'s Personal Data Protection Act 2010 is Tri Digital Niaga (SSM 202603244841), Kuala Lumpur.',
         sections: [
             {
@@ -671,14 +645,16 @@ const en: typeof ms = {
                     'Your content: recipes, saved places, notes, shopping lists, ratings, reviews, votes, reports, and map pins you place.',
                     'Profile photo: only if you add one. Your family sees it, and so do other signed-in users on your non-anonymous Everyone saves (see "What we use it for").',
                     'Receipts: the photo of a restaurant receipt you add, and what we read from it (shop, address, date and time, total, and each item\'s name, quantity and price). The photo is deleted once you save the receipt, or after 30 days if you don\'t. Card numbers and the names of people are never read or stored. Your spending summary is shown only to you, never to your family.',
+                    'Passkeys: if you add a passkey, we store its credential ID, public key, name and technical details used for sign-in.',
+                    'The e-Invoice details you save for copying into merchant forms are stored on your device. Details you submit on a merchant’s site go to that merchant.',
                     'Signed-in devices: device name and model, Android and app version, and an approximate city from your IP address (for the "Signed-in devices" page).',
                     'Meal photos (Snap a meal): sent to name the dishes and estimate calories, then not kept. The meals, times and calories you save stay in your account.',
                     'Split bill: the names you type for the people sharing a receipt. They need no account; the names are deleted with the receipt.',
                     'A notification token (Firebase), to send notifications to your phone.',
                     'App usage (Google Analytics for Firebase): the screens you open, device model and version, and an app install ID. Not your email, recipes or places.',
                     'Ads (Google AdMob): the device\'s advertising ID, device and app information, and interactions with ads, to show and measure ads. Where the law requires it, the app asks for your consent first (Google UMP). You can reset or delete the advertising ID in Android settings.',
-                    'Location: only while you search the map. For a search you submit we keep the words, the number of results and the area rounded to about 1 km for 90 days, to learn which places to add.',
-                    'The tester form on this website: the email you enter.',
+                    'With your permission, Home and Map use your location to find nearby restaurants and markets and show distances. For a search you submit we keep the words, the number of results and the area rounded to about 1 km for 90 days, to learn which places to add.',
+                    'If you previously signed up to test the app, we received the email address you entered.',
                 ]
             },
             {
@@ -767,7 +743,7 @@ const en: typeof ms = {
                     { name: 'Parallel', detail: 'Web search for branch addresses.', url: 'https://parallel.ai' },
                     { name: 'TinyFish', detail: 'Web search and page reading.', url: 'https://www.tinyfish.ai' },
                     { name: 'GrabMaps (Amazon Location Service)', detail: 'Finding shops by name.', url: 'https://aws.amazon.com/location/' },
-                    { name: 'malaysia-postcodes', detail: 'Postcodes, towns and states, MIT.', url: 'https://www.npmjs.com/package/malaysia-postcodes' },
+                    { name: 'malaysia-postcodes', detail: 'Postcodes, towns and states, MIT.', url: 'https://github.com/AsyrafHussin/npm-malaysia-postcodes' },
                     { name: 'Halal Malaysia directory (JAKIM)', detail: 'Premises halal certificates, from the public directory. Not an endorsement by JAKIM.', url: 'https://www.halal.gov.my' },
                 ]
             },
@@ -793,6 +769,7 @@ const en: typeof ms = {
         expired: 'This link has expired or was already used.',
         rate: 'Too many tries. Try again in a minute.',
         network: 'Could not reach Bukuresipi. Check your internet connection and try again.',
+        scriptNote: 'This form needs JavaScript. If it does not appear, enable JavaScript and reopen the original link.',
         working: 'One moment...',
         verify: {
             title: 'Confirm your email',
