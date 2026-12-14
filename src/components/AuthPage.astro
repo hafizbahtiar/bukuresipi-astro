@@ -13,39 +13,61 @@ const k = a[kind]
 // Undo lives outside /auth/ on purpose: the app opens /auth/* links, and this page is for the browser only.
 const path = kind === 'undo' ? '/account/undo-email' : `/auth/${kind}`
 const newPassword = kind === 'reset' || kind === 'undo'
-const messages = {
-    missing: a.missing, expired: a.expired, rate: a.rate, network: a.network, working: a.working,
-    done: k.done, weakPassword: 'weak' in k ? k.weak : '', invalid: 'invalid' in k ? k.invalid : '',
-    mismatch: a.reset.mismatch, ...a.reset.levels,
-    confirm: a.delete.confirm, wrong: a.delete.wrong, owner: a.delete.owner, taken: 'taken' in k ? k.taken : '',
+const tokenPage = newPassword || kind === 'verify'
+const other = t(lang).other.lang
+function copy(locale: Lang) {
+    const a = t(locale).auth
+    const k = a[kind]
+    return {
+        ...(tokenPage && {
+            title: k.title, text: k.text, button: k.button, home: a.backHome,
+            again: kind === 'verify' ? a.verify.again : a.reset.again,
+            forgotPath: pathIn('/auth/forgot', locale), homePath: pathIn('/', locale),
+            ...(newPassword && {
+                label: a.reset.label, confirmLabel: a.reset.confirm, show: a.reset.show,
+                strength: a.reset.strength, ...a.reset.rules,
+            }),
+        }),
+        missing: a.missing, expired: a.expired, rate: a.rate, network: a.network, working: a.working,
+        done: k.done, weakPassword: 'weak' in k ? k.weak : '', invalid: 'invalid' in k ? k.invalid : '',
+        mismatch: a.reset.mismatch, ...a.reset.levels,
+        confirm: a.delete.confirm, wrong: a.delete.wrong, owner: a.delete.owner, taken: 'taken' in k ? k.taken : '',
+    }
 }
 const rules = Object.entries(a.reset.rules)
 ---
 
 <Base lang={lang} path={path} title={`${k.title} - Bukuresipi`} description={k.text} noindex>
     <Header lang={lang} path={path} />
+    {tokenPage && (
+        <template id="other-language" data-messages={JSON.stringify(copy(other))}>
+            <Header lang={other} path={path} />
+            <Footer lang={other} />
+        </template>
+    )}
     <main class="wrap">
-        <div class="card" data-kind={kind} data-messages={JSON.stringify(messages)}>
-            <h1>{k.title}</h1>
-            <p class="text">{k.text}</p>
-            <form novalidate>
+        <div class="card" data-kind={kind} data-messages={JSON.stringify(copy(lang))}>
+            <h1 data-copy="title">{k.title}</h1>
+            <p class="text" data-copy="text">{k.text}</p>
+            <p class="script-note">{a.scriptNote}</p>
+            <form method="post" hidden novalidate>
                 {newPassword && (
                     <label>
-                        {a.reset.label}
+                        <span data-copy="label">{a.reset.label}</span>
                         <input type="password" name="password" autocomplete="new-password" maxlength="200" required aria-describedby="meter" />
                     </label>
                     <div id="meter" class="meter" data-level="">
                         <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-                        <p class="level"><span>{a.reset.strength}</span> <b aria-live="polite"></b></p>
+                        <p class="level"><span data-copy="strength">{a.reset.strength}</span> <b aria-live="polite"></b></p>
                         <ul class="rules">
-                            {rules.map(([rule, text]) => <li data-rule={rule}>{text}</li>)}
+                            {rules.map(([rule, text]) => <li data-rule={rule} data-copy={rule}>{text}</li>)}
                         </ul>
                     </div>
                     <label>
-                        {a.reset.confirm}
+                        <span data-copy="confirmLabel">{a.reset.confirm}</span>
                         <input type="password" name="confirm" autocomplete="new-password" maxlength="200" required />
                     </label>
-                    <label class="check"><input type="checkbox" name="show" /> {a.reset.show}</label>
+                    <label class="check"><input type="checkbox" name="show" /> <span data-copy="show">{a.reset.show}</span></label>
                 )}
                 {kind === 'delete' && (
                     <label>
@@ -63,13 +85,13 @@ const rules = Object.entries(a.reset.rules)
                         <input type="email" name="email" autocomplete="email" maxlength="254" required />
                     </label>
                 )}
-                <button type="submit">{k.button}</button>
+                <button type="submit" data-copy="button">{k.button}</button>
             </form>
             <p class="status" role="status" aria-live="polite"></p>
-            {kind === 'verify' && <p class="after" hidden>{a.verify.again}</p>}
-            {kind === 'reset' && <p class="after" hidden><a href={pathIn('/auth/forgot', lang)}>{a.reset.again}</a></p>}
+            {kind === 'verify' && <p class="after" hidden data-copy="again">{a.verify.again}</p>}
+            {kind === 'reset' && <p class="after" hidden><a href={pathIn('/auth/forgot', lang)} data-copy="again">{a.reset.again}</a></p>}
             {kind === 'delete' && <p class="after"><a href={pathIn('/auth/forgot', lang)}>{a.forgot.title}</a></p>}
-            <p class="home"><a href={pathIn('/', lang)}>{a.backHome}</a></p>
+            <p class="home"><a href={pathIn('/', lang)} data-copy="home">{a.backHome}</a></p>
         </div>
     </main>
     <Footer lang={lang} />
@@ -80,7 +102,7 @@ const rules = Object.entries(a.reset.rules)
 
     for (const card of document.querySelectorAll<HTMLElement>('.card')) {
         const kind = card.dataset.kind!
-        const m = JSON.parse(card.dataset.messages!) as Record<string, string>
+        let m = JSON.parse(card.dataset.messages!) as Record<string, string>
         const form = card.querySelector('form')!
         const status = card.querySelector<HTMLElement>('.status')!
         const after = card.querySelector<HTMLElement>('.after')
@@ -88,13 +110,21 @@ const rules = Object.entries(a.reset.rules)
 
         const token = new URLSearchParams(location.search).get('token') ?? ''
         if (token) history.replaceState(null, '', location.pathname)
-        const say = (text: string, tone: 'ok' | 'bad' | '' = '') => {
-            status.textContent = text
+        let message = '', address = ''
+        const renderStatus = () => {
+            status.textContent = message ? m[message].replace('{email}', () => address) : ''
+        }
+        const say = (key: string, tone: 'ok' | 'bad' | '' = '', email = '') => {
+            message = key
+            address = email
+            renderStatus()
             status.dataset.tone = tone
         }
+        card.querySelector('.script-note')?.remove()
         if (kind !== 'forgot' && kind !== 'delete' && !token) {
-            form.hidden = true
-            say(m.missing, 'bad')
+            say('missing', 'bad')
+            if (after) after.hidden = false
+            continue
         }
 
         form.querySelector<HTMLInputElement>('[name=show]')?.addEventListener('change', e => {
@@ -103,12 +133,43 @@ const rules = Object.entries(a.reset.rules)
         })
 
         const meter = card.querySelector<HTMLElement>('.meter')
-        form.querySelector<HTMLInputElement>('[name=password]')?.addEventListener('input', e => {
+        // Swap only static chrome and translated text. Keep the token and live form in this document.
+        const alternate = document.querySelector<HTMLTemplateElement>('#other-language')
+        const header = document.querySelector('.site-head')!
+        if (alternate) header.addEventListener('click', e => {
+            const link = (e.target as Element).closest<HTMLAnchorElement>('a.lang')
+            if (!link) return
+            e.preventDefault()
+            history.replaceState(null, '', link.pathname)
+            document.documentElement.lang = link.lang
+            for (const selector of ['.site-head .bar', '.foot']) {
+                const current = document.querySelector(selector)!
+                const next = alternate.content.querySelector(selector)!
+                const placeholder = document.createComment('')
+                next.replaceWith(placeholder)
+                current.replaceWith(next)
+                placeholder.replaceWith(current)
+            }
+            m = JSON.parse(alternate.dataset.messages!)
+            alternate.dataset.messages = card.dataset.messages!
+            card.dataset.messages = JSON.stringify(m)
+            document.title = m.title + ' - Bukuresipi'
+            document.querySelector('meta[name="description"]')?.setAttribute('content', m.text)
+            for (const node of card.querySelectorAll<HTMLElement>('[data-copy]'))
+                node.textContent = m[node.dataset.copy!]
+            card.querySelector('.home a')!.setAttribute('href', m.homePath)
+            card.querySelector('.after a')?.setAttribute('href', m.forgotPath)
+            if (meter?.dataset.level) meter.querySelector('b')!.textContent = m[meter.dataset.level]
+            renderStatus()
+            header.querySelector<HTMLElement>('.lang')?.focus({ preventScroll: true })
+        })
+
+        if (meter) form.querySelector<HTMLInputElement>('[name=password]')?.addEventListener('input', e => {
             const value = (e.target as HTMLInputElement).value
             const c = checkPassword(value)
-            meter!.dataset.level = value ? c.strength : ''
-            meter!.querySelector('b')!.textContent = value ? m[c.strength] : ''
-            for (const li of meter!.querySelectorAll<HTMLElement>('[data-rule]'))
+            meter.dataset.level = value ? c.strength : ''
+            meter.querySelector('b')!.textContent = value ? m[c.strength] : ''
+            for (const li of meter.querySelectorAll<HTMLElement>('[data-rule]'))
                 li.dataset.ok = String(c[li.dataset.rule as keyof typeof c] === true)
         })
 
@@ -119,13 +180,13 @@ const rules = Object.entries(a.reset.rules)
             if (kind === 'verify') { route = 'verify-email'; body = { token } }
             if (kind === 'reset' || kind === 'undo') {
                 const password = field('password')
-                if (!checkPassword(password).length) return say(m.weakPassword, 'bad')
-                if (password !== field('confirm')) return say(m.mismatch, 'bad')
+                if (!checkPassword(password).length) return say('weakPassword', 'bad')
+                if (password !== field('confirm')) return say('mismatch', 'bad')
                 route = kind === 'reset' ? 'reset-password' : 'undo-email-change'; body = { token, password }
             }
             if (kind === 'forgot' || kind === 'delete') {
                 const email = field('email').trim()
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(m.invalid, 'bad')
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('invalid', 'bad')
                 route = 'forgot-password'; body = { email }
                 if (kind === 'delete') {
                     if (!confirm(m.confirm)) return
@@ -133,7 +194,7 @@ const rules = Object.entries(a.reset.rules)
                 }
             }
             button.disabled = true
-            say(m.working)
+            say('working')
             try {
                 // Same origin: the website Worker passes /api/* to the API Worker (service binding).
                 const res = await fetch(`/api/v1/auth/${route}`, {
@@ -144,21 +205,24 @@ const rules = Object.entries(a.reset.rules)
                     form.hidden = true
                     if (after) after.hidden = true
                     const undone = kind === 'undo' ? ((await res.json()) as { restored: boolean; email: string }) : null
-                    return say(undone && !undone.restored ? m.taken.replace('{email}', undone.email) : m.done, 'ok')
+                    if (undone && !undone.restored) return say('taken', 'ok', undone.email)
+                    return say('done', 'ok')
                 }
-                if (error === 'weak_password') return say(m.weakPassword, 'bad')
-                if (error === 'rate_limited') return say(m.rate, 'bad')
-                if (error === 'invalid_input' && kind === 'forgot') return say(m.invalid, 'bad')
-                if (kind === 'delete') return say(error === 'owner_account' ? m.owner : error === 'invalid_input' ? m.invalid : m.wrong, 'bad')
+                if (error === 'weak_password') return say('weakPassword', 'bad')
+                if (error === 'rate_limited') return say('rate', 'bad')
+                if (error === 'invalid_input' && kind === 'forgot') return say('invalid', 'bad')
+                if (kind === 'delete') return say(error === 'owner_account' ? 'owner' : error === 'invalid_input' ? 'invalid' : 'wrong', 'bad')
                 form.hidden = true
-                say(m.expired, 'bad')
+                say('expired', 'bad')
                 if (after) after.hidden = false
             } catch {
-                say(m.network, 'bad')
+                say('network', 'bad')
             } finally {
                 button.disabled = false
             }
         })
+        // Only show credentials fields once submit is handled locally.
+        form.hidden = false
     }
 </script>
 
@@ -183,7 +247,7 @@ const rules = Object.entries(a.reset.rules)
         margin-block: 0.9rem 1.5rem;
         color: var(--ink-soft);
     }
-    form {
+    form:not([hidden]) {
         display: grid;
         gap: 1rem;
     }

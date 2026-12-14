@@ -38,7 +38,11 @@ const path = `/${doc}`;
                     {"items" in s && (
                         <ul>
                             {s.items?.map((i) => (
-                                <li>{i}</li>
+                                <li>
+                                    {i.split(/(https:\/\/[^\s]+)/).map(part =>
+                                        part.startsWith("https://") ? <a href={part}>{part}</a> : part
+                                    )}
+                                </li>
                             ))}
                         </ul>
                     )}
@@ -56,6 +60,7 @@ const path = `/${doc}`;
 <style>
     .privacy {
         max-width: 760px;
+        overflow-wrap: anywhere;
         padding-block: 2.5rem 4rem;
     }
     h1 {

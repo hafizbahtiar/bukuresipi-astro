@@ -13,5 +13,21 @@
   Referrer-Policy: no-referrer
   Cache-Control: no-store
 
+/account/*
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+
+/en/account/*
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+
+/family/*
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+
+/en/family/*
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
