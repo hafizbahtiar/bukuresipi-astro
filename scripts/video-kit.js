@@ -22,12 +22,7 @@ const S = (el, css) => Object.assign(el.style, css)
 const ICON = {
     pin: (fill = '#c43d34') => `<svg viewBox="0 0 52 68"><path d="M26 2C12.7 2 2 12.5 2 25.6 2 43 26 66 26 66s24-23 24-40.4C50 12.5 39.3 2 26 2z" fill="${fill}" stroke="#fff" stroke-width="3"/><circle cx="26" cy="25" r="8.5" fill="#fff"/></svg>`,
     search: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>',
-    city: `<svg class="city" viewBox="0 0 376 836" preserveAspectRatio="none">
-        <rect x="24" y="120" width="120" height="150" rx="10" fill="#d5e4c8"/><rect x="230" y="90" width="130" height="110" rx="10" fill="#dfe6d6"/>
-        <rect x="250" y="420" width="110" height="160" rx="10" fill="#d5e4c8"/><rect x="20" y="430" width="140" height="120" rx="10" fill="#dfe6d6"/>
-        <path d="M-20 600 C 90 560, 160 650, 400 590" stroke="#c6dbef" stroke-width="34" fill="none"/>
-        <path d="M188 -10 V 846 M -10 330 H 386 M -10 220 C 120 240, 260 180, 386 250" stroke="#fff" stroke-width="16" fill="none"/>
-        <path d="M60 -10 V 846 M 320 -10 V 846 M -10 470 H 386" stroke="#fff" stroke-width="8" fill="none"/></svg>`,
+    city: '<div class="city"></div>',
 }
 
 // The copy column and the screens follow one clock in every feature video: intro, then a step per screen.

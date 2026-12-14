@@ -1,0 +1,108 @@
+---
+import { type Lang, t } from "../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).home;
+---
+
+<section id="terokai" class="wrap tour" aria-labelledby="tour-title">
+    <h2 id="tour-title">{s.tourTitle}</h2>
+    <fieldset aria-labelledby="tour-title">
+        {s.tour.map(({ id, label, title, text }, index) => (
+            <>
+                <input type="radio" name="screen" id={id} checked={index === 0}
+                    aria-controls={`panel-${id}`} aria-describedby={`copy-${id}`} />
+                <label for={id}>{label}</label>
+                <figure id={`panel-${id}`}>
+                    <figcaption id={`copy-${id}`}>
+                        <h3>{title}</h3>
+                        <p>{text}</p>
+                    </figcaption>
+                    <picture>
+                        <source media="(min-width: 760px)" srcset={`/screens/${id}-tablet-${lang}.webp`} />
+                        <img loading="lazy" decoding="async" src={`/screens/${id}-phone-${lang}.webp`}
+                            width="780" height="1688" alt={`Bukuresipi · ${label}`} />
+                    </picture>
+                </figure>
+            </>
+        ))}
+    </fieldset>
+    <small>{s.tourNote}</small>
+</section>
+
+<style>
+    .tour {
+        padding-block-start: clamp(3rem, 7vw, 5rem);
+        padding-inline-start: var(--page-indent);
+    }
+    h2 { font-size: var(--step-3); }
+    fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .45rem;
+        border: 0;
+        margin: 1.25rem 0 0;
+        padding: 0;
+        min-width: 0;
+    }
+    input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+    }
+    label {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding: .45rem .9rem;
+        background: var(--paper-raised);
+        border: 1px solid var(--line);
+        border-radius: 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    label:hover { border-color: var(--pandan); }
+    input:focus-visible + label { outline: 3px solid var(--margin); outline-offset: 2px; }
+    input:checked + label { background: var(--pandan-deep); color: white; }
+    figure {
+        display: none;
+        order: 1;
+        width: 100%;
+        margin: 1.1rem 0 0;
+        align-items: center;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: clamp(1rem, 3vw, 2rem);
+        background: var(--pandan-mist);
+        border-radius: 1.25rem;
+        padding: clamp(1rem, 3vw, 2.25rem);
+    }
+    input:checked + label + figure { display: grid; }
+    h3 { font-size: var(--step-2); color: var(--pandan-deep); }
+    p { margin-top: .75rem; }
+    picture {
+        display: block;
+        width: 100%;
+        background: white;
+        border: .45rem solid var(--ink);
+        border-radius: 1.25rem;
+        overflow: hidden;
+        box-shadow: 0 .6rem 1.3rem #183b2426;
+    }
+    img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+    small { display: block; margin-top: .65rem; color: var(--ink-soft); }
+    @media (max-width: 759.98px) {
+        figure { grid-template-columns: minmax(0, 1fr); }
+        picture { width: min(100%, 17rem); margin-inline: auto; }
+        img { aspect-ratio: 390 / 844; }
+        label { flex: 1 0 27%; padding-inline: .35rem; text-align: center; font-size: .92rem; }
+        h3 { font-size: var(--step-1); }
+        p { font-size: 1rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        figure { animation: reveal .24s ease-out; }
+        @keyframes reveal { from { opacity: .25; transform: translateY(5px); } }
+    }
+</style>

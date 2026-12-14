@@ -1,4 +1,5 @@
 ---
+import AppTour from "./AppTour.astro";
 import Base from "../layouts/Base.astro";
 import { type Lang, pathIn, SITE, t } from "../i18n";
 import Footer from "./Footer.astro";
@@ -36,6 +37,7 @@ const jsonLd = [
         operatingSystem: "Android",
         applicationCategory: "LifestyleApplication",
         description: s.description,
+        featureList: s.tour.map(({ text }) => text),
         inLanguage: ["ms", "en"],
         offers: { "@type": "Offer", price: "0", priceCurrency: "MYR" },
     },
@@ -66,10 +68,10 @@ const jsonLd = [
                 <h1>{s.h1}</h1>
                 <p class="lead">{s.lead}</p>
                 <StoreBadges lang={lang} />
-                <a class="tester-link" href="#tester"
-                    >{s.tester.hero}
-                    <span aria-hidden="true">→</span></a
-                >
+                <div class="hero-links">
+                    <a class="tester-link" href="#tester">{s.tester.hero} <span aria-hidden="true">→</span></a>
+                    <a class="tester-link" href="#terokai">{s.tourTitle} <span aria-hidden="true">↓</span></a>
+                </div>
             </div>
 
             <figure class="book" aria-label={s.ogAlt}>
@@ -156,16 +158,7 @@ const jsonLd = [
             </div>
         </section>
 
-        <section class="wrap duo">
-            <div>
-                <h2><span class="hl">{s.bookTitle}</span></h2>
-                <p>{s.bookText}</p>
-            </div>
-            <div>
-                <h2><span class="hl">{s.mapTitle}</span></h2>
-                <p>{s.mapText}</p>
-            </div>
-        </section>
+        <AppTour lang={lang} />
 
         <section class="wrap features" aria-labelledby="features-title">
             <h2 id="features-title"><span class="hl">{s.featuresTitle}</span></h2>
@@ -323,8 +316,7 @@ const jsonLd = [
         padding-left: var(--page-indent);
     }
     /* Grid children may shrink below their content (the link chip never wraps). */
-    .hero > *,
-    .duo > * {
+    .hero > * {
         min-width: 0;
     }
     .eyebrow {
@@ -354,6 +346,11 @@ const jsonLd = [
         font-size: var(--step-1);
         line-height: 1.45;
         color: var(--ink-soft);
+    }
+    .hero-links {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 1.25rem;
     }
     .tester-link {
         display: inline-flex;
@@ -546,7 +543,6 @@ const jsonLd = [
         padding-left: var(--page-indent);
     }
     .steps-band h2,
-    .duo h2,
     .faq h2 {
         font-size: var(--step-3);
     }
@@ -600,34 +596,6 @@ const jsonLd = [
         grid-column: 2;
         max-width: 46em;
         color: rgba(255, 255, 255, 0.8);
-    }
-
-    .duo {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        padding-block: clamp(3rem, 7vw, 5rem) 0;
-        padding-left: var(--page-indent);
-    }
-    .duo > div {
-        display: flex;
-        flex-direction: column;
-        padding-block: 1.35rem 0.9rem;
-        border-top: 1.5px solid var(--ink);
-    }
-    .duo > div:first-child {
-        padding-right: clamp(1.5rem, 4vw, 3.5rem);
-        border-right: 1px solid var(--line);
-    }
-    .duo > div + div {
-        padding-left: clamp(1.5rem, 4vw, 3.5rem);
-    }
-    .duo h2 {
-        font-size: var(--step-2);
-    }
-    .duo p {
-        margin-top: 0.85rem;
-        max-width: 32em;
-        color: var(--ink-soft);
     }
 
     .features {
@@ -925,16 +893,8 @@ const jsonLd = [
             max-width: 30rem;
         }
         .hero,
-        .duo,
         .honest dl {
             grid-template-columns: 1fr;
-        }
-        .duo > div:first-child {
-            padding-right: 0;
-            border-right: 0;
-        }
-        .duo > div + div {
-            padding-left: 0;
         }
     }
     @media (max-width: 640px) {
@@ -1067,13 +1027,17 @@ const jsonLd = [
         });
     }
 
-    // "How it works" video: plays (muted, looping) only while on screen; reduced motion = stays on its poster.
-    const how = document.querySelector<HTMLVideoElement>(".how-video");
-    if (how && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        new IntersectionObserver(
-            ([e]) =>
-                e.isIntersecting ? how.play().catch(() => {}) : how.pause(),
-            { threshold: 0.4 },
-        ).observe(how);
+    // Keep playback user-controlled after unmuting or choosing reduced motion.
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                const video = entry.target as HTMLVideoElement;
+                if (!entry.isIntersecting) video.pause();
+                else if (entry.intersectionRatio >= 0.4 && !still.matches && video.muted) {
+                    void video.play().catch(() => {});
+                }
+            }
+        }, { threshold: [0, 0.4] });
+        document.querySelectorAll(".how-video").forEach(video => observer.observe(video));
     }
 </script>
