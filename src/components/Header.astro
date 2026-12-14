@@ -19,6 +19,7 @@ const s = t(lang);
         </a>
         <nav aria-label={lang === "en" ? "Main" : "Utama"}>
             {nav && <a href="#cara">{s.nav.how}</a>}
+            {nav && <a href="#terokai">{s.nav.explore}</a>}
             {nav && <a href="#soalan">{s.nav.faq}</a>}
             <a
                 class="lang"
@@ -107,7 +108,7 @@ const s = t(lang);
         border-bottom: 1.5px solid var(--margin);
         transition: border-color 0.2s ease;
     }
-    @media (max-width: 560px) {
+    @media (max-width: 640px) {
         nav a:not(.lang) {
             display: none;
         }
