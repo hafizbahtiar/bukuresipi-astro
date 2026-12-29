@@ -1,4 +1,4 @@
-// Prototype: the landing's opening in real-time 3D. The exercise book lies on a table in the hero; as the page scrolls
+// The landing's opening in real-time 3D. The exercise book lies on a table in the hero; as the page scrolls
 // everything around it leaves and the book stands up and compresses into a phone, which then shows one app screen per
 // "How it works" step. Draws only while something is moving.
 // Models: Poly Haven (CC0). Book, phone, chillies, pin and receipt are built here.

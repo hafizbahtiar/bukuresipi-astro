@@ -55,7 +55,6 @@ const ms = {
             { id: "07-receipts", label: "Resit", title: "Berapa baki bajet makan?", text: "Tetapkan bajet bulanan dan bandingkan perbelanjaan pada graf 12 bulan. Garis kuning menunjukkan had yang anda tetapkan." },
             { id: "09-visit", label: "Kongsi bil", title: "Siapa pesan teh ais?", text: "Buka tab Kongsi bil pada resit. Pilih siapa yang makan setiap hidangan, bahagikan kos lauk yang dikongsi dan hantar jumlah setiap orang. Tandakan siapa yang sudah bayar." },
         ],
-        featuresTitle: "Lihat caranya",
         // One video per feature (scripts/video/<id>.html, `bun run video`): the steps are its captions too.
         features: [
             {
@@ -339,6 +338,8 @@ const ms = {
                     { name: 'Hono', detail: 'API, MIT.', url: 'https://hono.dev' },
                     { name: 'Drizzle ORM', detail: 'Pangkalan data, Apache-2.0.', url: 'https://orm.drizzle.team' },
                     { name: 'Astro', detail: 'Laman web ini, MIT.', url: 'https://astro.build' },
+                    { name: 'three.js', detail: 'Adegan 3D laman ini, MIT.', url: 'https://threejs.org' },
+                    { name: 'Poly Haven', detail: 'Model 3D bahan dapur, CC0.', url: 'https://polyhaven.com' },
                     { name: 'Google Fonts', detail: 'Familjen Grotesk, Caveat dan Kalam, SIL Open Font License.', url: 'https://fonts.google.com' },
                 ]
             },
@@ -472,7 +473,6 @@ const en: typeof ms = {
             { id: "07-receipts", label: "Receipts", title: "How much is left in the food budget?", text: "Set a monthly budget and compare spending over 12 months. The yellow line marks the limit you chose." },
             { id: "09-visit", label: "Split bill", title: "Who ordered the iced tea?", text: "Open Split bill on a receipt. Assign dishes to the people who ordered them, divide shared items and send everyone their share. Mark who’s paid." },
         ],
-        featuresTitle: "See how it works",
         features: [
             {
                 id: 'map',
@@ -755,6 +755,8 @@ const en: typeof ms = {
                     { name: 'Hono', detail: 'The API, MIT.', url: 'https://hono.dev' },
                     { name: 'Drizzle ORM', detail: 'Database, Apache-2.0.', url: 'https://orm.drizzle.team' },
                     { name: 'Astro', detail: 'This website, MIT.', url: 'https://astro.build' },
+                    { name: 'three.js', detail: 'This site’s 3D scene, MIT.', url: 'https://threejs.org' },
+                    { name: 'Poly Haven', detail: '3D kitchen models, CC0.', url: 'https://polyhaven.com' },
                     { name: 'Google Fonts', detail: 'Familjen Grotesk, Caveat and Kalam, SIL Open Font License.', url: 'https://fonts.google.com' },
                 ]
             },
