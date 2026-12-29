@@ -4,12 +4,15 @@ import Base from "../layouts/Base.astro";
 import { type Lang, pathIn, SITE, STORES, t } from "../i18n";
 import Footer from "./Footer.astro";
 import Header from "./Header.astro";
+import Scene3D from "./Scene3D.astro";
 import StoreBadges from "./StoreBadges.astro";
 
 interface Props {
     lang: Lang;
+    /** Prototype: the hero and "How it works" in 3D (src/pages/[...lab].astro). */
+    scene3d?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, scene3d = false } = Astro.props;
 const s = t(lang).home;
 const n = s.notebook;
 
@@ -57,13 +60,16 @@ const jsonLd = [
 
 <Base
     lang={lang}
-    path="/"
+    path={scene3d ? "/lab/3d" : "/"}
+    noindex={scene3d}
     title={s.title}
     description={s.description}
     jsonLd={jsonLd}
 >
-    <Header lang={lang} path="/" nav />
+    <Header lang={lang} path={scene3d ? "/lab/3d" : "/"} nav />
     <main class="home">
+        <div class="opening">
+        {scene3d && <Scene3D lang={lang} />}
         <section class="wrap hero">
             <div class="hero-copy">
                 <p class="eyebrow">{s.eyebrow}</p>
@@ -157,9 +163,11 @@ const jsonLd = [
             </div>
         </section>
 
-        <AppTour lang={lang} />
+        </div>
 
-        <section class="wrap features" aria-labelledby="features-title">
+        <AppTour lang={lang} merged={scene3d} />
+
+        {!scene3d && <section class="wrap features" aria-labelledby="features-title">
             <h2 id="features-title"><span class="hl">{s.featuresTitle}</span></h2>
             {
                 s.features.map((f) => (
@@ -197,7 +205,7 @@ const jsonLd = [
                     </article>
                 ))
             }
-        </section>
+        </section>}
 
         <section class="wrap honest">
             <h2>{s.honestTitle}</h2>

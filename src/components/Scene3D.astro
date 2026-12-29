@@ -1,0 +1,110 @@
+---
+// Prototype: the 3D layer behind the hero and "How it works" (src/3d/scene.ts). The class `three-d` on <html> switches
+// the layout; without it (reduced motion, data saver, no GPU, a failed load) the page is the normal landing.
+import { type Lang, t } from "../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+
+<script is:inline>
+    (() => {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return;
+        const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+        if (!gl) return;
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        document.documentElement.classList.add("three-d");
+    })();
+</script>
+<div class="scene" aria-hidden="true">
+    <canvas data-lang={lang} data-notebook={JSON.stringify(t(lang).home.notebook)}></canvas>
+</div>
+
+<style is:global>
+    .scene { display: none; }
+    /* html. and #cara outrank Landing's scoped rules. */
+    html.three-d {
+        .opening { position: relative; isolation: isolate; }
+        /* The canvas follows the window as far as the end of "How it works", then scrolls away with it. */
+        .scene {
+            display: block;
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .5s ease;
+        }
+        .scene canvas {
+            display: block;
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100lvh;
+        }
+        /* Words stay above the scene. */
+        .hero-copy, #cara h2, #cara .steps { position: relative; z-index: 2; }
+        .book { transition: opacity .5s ease; }
+
+        .hero { min-height: calc(100svh - 5rem); }
+        /* The steps stop under the header while the phone goes through its three screens. */
+        #cara { height: 230svh; padding-block: 0; }
+        #cara > .wrap {
+            position: sticky;
+            top: 5rem;
+            height: calc(100svh - 5rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        #cara .how { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        #cara .how-video { display: none; }
+        #cara .steps { border-top: 0; }
+        #cara .steps li { border-bottom: 0; }
+    }
+    html.three-d-on {
+        .scene { opacity: 1; }
+        .book { opacity: 0; animation: none; }
+        #cara .steps li { opacity: .74; transition: opacity .3s ease; }
+        #cara[data-step="0"] li:nth-child(1), #cara[data-step="1"] li:nth-child(2), #cara[data-step="2"] li:nth-child(3) { opacity: 1; }
+    }
+    @media (max-width: 880px) {
+        html.three-d {
+            /* Room above the book for the things that lie behind it. */
+            .hero .book { margin-top: 5.5rem; }
+            /* One column: heading, phone, then only the current step's words. */
+            #cara > .wrap { padding-block: 1.25rem; justify-content: space-between; }
+            #cara .how { display: block; margin-top: 0; }
+            #cara .steps li { grid-area: 1 / 1; align-content: start; padding-block: 0; }
+        }
+        html.three-d-on {
+            #cara > .wrap { opacity: 0; transition: opacity .3s ease; }
+            #cara[data-up] > .wrap { opacity: 1; }
+            #cara .steps li { opacity: 0; }
+        }
+    }
+</style>
+
+<script>
+    const root = document.documentElement;
+    const canvas = document.querySelector<HTMLCanvasElement>(".scene canvas");
+    if (canvas && root.classList.contains("three-d")) {
+        const off = () => root.classList.remove("three-d", "three-d-on");
+        canvas.addEventListener("webglcontextlost", off);
+        // After the page itself has loaded: the 3D code and models never compete with the text.
+        const start = async () => {
+            try {
+                const { open3d } = await import("../3d/scene");
+                await open3d(canvas, document.querySelector(".book")!, document.querySelector(".steps-band")!,
+                    JSON.parse(canvas.dataset.notebook!), canvas.dataset.lang!);
+                root.classList.add("three-d-on");
+            } catch (error) {
+                console.error("3D scene:", error);
+                off();
+            }
+        };
+        if (document.readyState === "complete") void start();
+        else addEventListener("load", () => void start(), { once: true });
+    }
+</script>
