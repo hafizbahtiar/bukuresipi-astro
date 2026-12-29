@@ -27,6 +27,14 @@ test('www redirects to the bare domain, keeping path and query', async () => {
     expect([res.status, res.headers.get('Location')]).toEqual([301, 'https://bukuresipi.com/auth/reset?token=x'])
 })
 
+test('http redirects to https in one hop, www or not; https and local hosts stay put', async () => {
+    for (const host of ['bukuresipi.com', 'www.bukuresipi.com']) {
+        const res = await worker.fetch(new Request(`http://${host}/en?a=1`), setup().env)
+        expect([res.status, res.headers.get('Location')]).toEqual([301, 'https://bukuresipi.com/en?a=1'])
+    }
+    for (const page of ['https://bukuresipi.com/en', 'http://localhost:8787/en']) expect((await worker.fetch(new Request(page), setup().env)).status).toBe(200)
+})
+
 test('an API call on www reaches the API with its method and body (a redirect would turn the POST into a GET)', async () => {
     const { api, env } = setup()
     const req = new Request('https://www.bukuresipi.com/api/v1/auth/forgot-password', { method: 'POST', body: '{"email":"a@b.c"}' })
