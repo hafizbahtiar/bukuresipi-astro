@@ -1,28 +1,23 @@
 ---
 import { type Lang, t } from "../i18n";
 
-interface Props {
-    lang: Lang;
-    /** Prototype: one section for "Explore" and "See how it works". A feature with a video replaces its screens. */
-    merged?: boolean;
-}
-const { lang, merged = false } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const s = t(lang).home;
 const screen = (id: string) => s.tour.find((x) => x.id === id)!;
 const video = (id: string, label: string) => ({ ...s.features.find((f) => f.id === id)!, label });
-const items: { id: string; label: string; title: string; text: string; steps?: string[][] }[] = merged
-    ? [
-        screen("01-home"),
-        screen("04-pantry"),
-        video("shopping", screen("05-shopping").label),
-        video("map", screen("08-map").label),
-        video("receipts", screen("07-receipts").label),
-        video("family", lang === "en" ? "Family" : "Keluarga"),
-    ]
-    : s.tour;
+// A feature with a video shows that instead of its screen. The other tour texts are in Landing's search metadata only.
+const items: { id: string; label: string; title: string; text: string; steps?: string[][] }[] = [
+    screen("01-home"),
+    screen("04-pantry"),
+    video("shopping", screen("05-shopping").label),
+    video("map", screen("08-map").label),
+    video("receipts", screen("07-receipts").label),
+    video("family", lang === "en" ? "Family" : "Keluarga"),
+];
 ---
 
-<section id="terokai" class:list={["wrap tour", { merged }]} aria-labelledby="tour-title">
+<section id="terokai" class="wrap tour" aria-labelledby="tour-title">
     <h2 id="tour-title">{s.tourTitle}</h2>
     <fieldset aria-labelledby="tour-title">
         {items.map(({ id, label, title, text, steps }, index) => (
@@ -34,7 +29,7 @@ const items: { id: string; label: string; title: string; text: string; steps?: s
                     <figcaption id={`copy-${id}`}>
                         <h3>{title}</h3>
                         <p>{text}</p>
-                        {/* The video shows these words itself. */}
+                        {/* The silent video (`bun run video`, scripts/video/<id>.html) shows these words itself. */}
                         {steps && <ol class="visually-hidden">{steps.map(([name, what]) => <li>{name}. {what}</li>)}</ol>}
                     </figcaption>
                     {steps ? (
@@ -99,7 +94,7 @@ const items: { id: string; label: string; title: string; text: string; steps?: s
         width: 100%;
         margin: 1.1rem 0 0;
         align-items: center;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
         gap: clamp(1rem, 3vw, 2rem);
         background: var(--pandan-mist);
         border-radius: 1.25rem;
@@ -129,7 +124,7 @@ const items: { id: string; label: string; title: string; text: string; steps?: s
     }
     small { display: block; margin-top: .65rem; color: var(--ink-soft); }
     /* Same height for every tab, so switching does not move the page. */
-    @media (min-width: 760px) { .merged figure { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); min-height: 32.5rem; } }
+    @media (min-width: 760px) { figure { min-height: 32.5rem; } }
     @media (max-width: 759.98px) {
         figure { grid-template-columns: minmax(0, 1fr); }
         picture { width: min(100%, 17rem); margin-inline: auto; }
