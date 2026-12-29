@@ -1,127 +1,16 @@
-// The landing's opening in real-time 3D. The exercise book lies on a table in the hero; as the page scrolls
-// everything around it leaves and the book stands up and compresses into a phone, which then shows one app screen per
-// "How it works" step. Draws only while something is moving.
-// Models: Poly Haven (CC0). Book, phone, chillies, pin and receipt are built here.
+// The landing's opening in real-time 3D. The exercise book lies on a table in the hero, with things that hop when tapped;
+// as the page scrolls everything around it leaves and the book stands up and compresses into a phone, which then shows
+// one app screen per "How it works" step. Draws only while something is moving.
 import {
-    AmbientLight, Box3, CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight,
-    DoubleSide, ExtrudeGeometry, Group, LatheGeometry, type Material, MathUtils, Mesh, MeshBasicMaterial,
-    MeshStandardMaterial, NeutralToneMapping, NoColorSpace, type Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene,
-    ShadowMaterial, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, TextureLoader, TubeGeometry, Vector2, Vector3,
-    WebGLRenderer,
+    MathUtils, Mesh, type Object3D, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Vector2, Vector3,
 } from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import type { t } from '../i18n'
+import { appScreens, BOOK, type Notebook, openBook } from './book'
+import {
+    back, board, castShadows, chilli, dish, drawn, fonts, garlic, halfLime, laid, lime, mapPin, pencil, PHONE, receipt, seg, shallot, smoother, spoon,
+    Spring, studio, tomato, Toy, type V3,
+} from './kit'
 
-type Notebook = ReturnType<typeof t>['home']['notebook']
-type V3 = [number, number, number]
-
-const url = import.meta.glob<string>('./*.{glb,webp}', { query: '?url', import: 'default', eager: true })
-const { clamp, lerp, smoothstep, damp } = MathUtils
-const C = { pandan: '#2f6b3b', deep: '#1e4626', mist: '#eaf1e4', ink: '#1c2a20', soft: '#536054', paper: '#fffdf7', rule: '#cfe0f1', margin: '#c43d34', kunyit: '#f2c94c', pen: '#24334f', phone: '#18211b' }
-
-const BOOK = { w: 1.65, h: 2.2, top: 0.12 }
-const PHONE = { w: 1.02, h: 2.12 }
-
-/** Rounded rectangle centred on 0,0; `left` and `right` are the corner radii of each side. */
-function rounded(w: number, h: number, left: number, right = left) {
-    const s = new Shape(), x = w / 2, y = h / 2
-    s.moveTo(-x + left, -y).lineTo(x - right, -y).quadraticCurveTo(x, -y, x, -y + right)
-        .lineTo(x, y - right).quadraticCurveTo(x, y, x - right, y)
-        .lineTo(-x + left, y).quadraticCurveTo(-x, y, -x, y - left)
-        .lineTo(-x, -y + left).quadraticCurveTo(-x, -y, -x + left, -y)
-    return s
-}
-
-/** A flat rounded face whose texture fills it edge to edge. */
-function face(shape: Shape, w: number, h: number, material: Material) {
-    const g = new ShapeGeometry(shape, 12), p = g.attributes.position, uv = g.attributes.uv
-    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5)
-    return new Mesh(g, material)
-}
-
-function drawn(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    draw(canvas.getContext('2d')!)
-    const texture = new CanvasTexture(canvas)
-    texture.colorSpace = SRGBColorSpace
-    texture.anisotropy = 8
-    return texture
-}
-
-/** The same page the HTML book shows, from the same strings. */
-const bookPage = (n: Notebook) => drawn(1200, 1600, c => {
-    const hand = (size: number, weight = 400) => { c.font = `${weight} ${size}px Kalam, cursive` }
-    const sans = (size: number, weight = 500) => { c.font = `${weight} ${size}px "Familjen Grotesk", sans-serif` }
-    c.fillStyle = C.paper
-    c.fillRect(0, 0, 1200, 1600)
-    c.fillStyle = C.rule
-    for (let y = 172; y < 1600; y += 100) c.fillRect(0, y, 1200, 4)
-    c.fillStyle = C.margin
-    c.fillRect(196, 0, 6, 1600)
-    c.fillStyle = C.pandan
-    c.fillRect(0, 0, 54, 1600)
-    c.fillStyle = 'rgba(255,255,255,.6)'
-    for (let y = 30; y < 1600; y += 62) c.fillRect(24, y, 7, 32)
-
-    c.fillStyle = C.ink
-    c.beginPath()
-    c.roundRect(240, 70, 720, 78, 39)
-    c.fill()
-    c.fillStyle = C.kunyit
-    c.beginPath()
-    c.arc(284, 109, 13, 0, 7)
-    c.fill()
-    c.fillStyle = '#fff'
-    sans(38)
-    c.fillText('tiktok.com/@dapurkakna/video…', 314, 122)
-
-    c.fillStyle = C.deep
-    hand(116, 700)
-    c.fillText(n.dish, 240, 262, 900)
-    c.fillStyle = C.margin
-    c.fillRect(240, 292, Math.min(c.measureText(n.dish).width, 900), 6)
-
-    let y = 366
-    for (const [qty, rest] of n.lines) {
-        hand(78)
-        c.fillStyle = C.pen
-        c.fillText('- ', 240, y)
-        const w = c.measureText(qty).width
-        c.fillStyle = 'rgba(242,201,76,.75)'
-        c.fillRect(282, y - 62, w + 16, 78)
-        c.fillStyle = C.pen
-        c.fillText(qty, 290, y)
-        c.fillText(rest, 290 + w, y, 870 - w)
-        y += 100
-    }
-    c.fillStyle = '#6d778c'
-    hand(70)
-    c.fillText('- ' + n.gap, 240, y, 910)
-
-    c.fillStyle = C.mist
-    c.beginPath()
-    c.roundRect(240, 800, 890, 400, 22)
-    c.fill()
-    c.fillStyle = C.ink
-    sans(66, 700)
-    c.fillText(n.place, 420, 900, 680)
-    c.fillStyle = C.soft
-    sans(44)
-    c.fillText(n.area, 420, 966, 680)
-    sans(50)
-    const w = Math.min(c.measureText(n.halal).width, 670)
-    c.fillStyle = 'rgba(242,201,76,.75)'
-    c.fillRect(414, 1022, w + 12, 62)
-    c.fillStyle = C.ink
-    c.fillText(n.halal, 420, 1070, 670)
-    c.fillStyle = C.soft
-    sans(40)
-    c.fillText(n.halalSource, 420, 1134, 680)
-})
+const { clamp, lerp, smoothstep } = MathUtils
 
 const receiptPaper = (n: Notebook) => drawn(400, 900, c => {
     c.fillStyle = '#fbfbf8'
@@ -148,184 +37,71 @@ const receiptPaper = (n: Notebook) => drawn(400, 900, c => {
     }
 })
 
-/** A dried chilli: a bent tube that tapers to a point, wrinkled, with a stalk. */
-function chilli(bend: number) {
-    const curve = new CatmullRomCurve3([new Vector3(-0.32, 0, 0), new Vector3(-0.1, 0.01, bend), new Vector3(0.12, 0, bend * 0.8), new Vector3(0.34, 0.02, -bend * 0.6)])
-    const rings = 40, sides = 12
-    const g = new TubeGeometry(curve, rings, 0.055, sides), p = g.attributes.position
-    const centre = new Vector3(), v = new Vector3()
-    for (let i = 0; i <= rings; i++) {
-        const u = i / rings
-        const taper = Math.min(1, u * 9 + 0.35) * Math.pow(1 - u, 0.55)
-        curve.getPointAt(u, centre)
-        for (let j = 0; j <= sides; j++) {
-            const k = i * (sides + 1) + j
-            const wrinkle = 1 + 0.13 * Math.sin((j % sides) * 1.57 + u * 9) + 0.07 * Math.sin(u * 47 + (j % sides))
-            v.fromBufferAttribute(p, k).sub(centre).multiplyScalar(taper * wrinkle).add(centre)
-            p.setXYZ(k, v.x, v.y, v.z)
-        }
-    }
-    g.computeVertexNormals()
-    const group = new Group()
-    group.add(new Mesh(g, new MeshStandardMaterial({ color: '#8f1710', roughness: 0.34 })))
-    const stalk = new TubeGeometry(new CatmullRomCurve3([new Vector3(-0.31, 0, 0), new Vector3(-0.4, 0.02, -0.02), new Vector3(-0.47, 0.03, -0.07)]), 8, 0.012, 6)
-    group.add(new Mesh(stalk, new MeshStandardMaterial({ color: '#8a7a45', roughness: 0.8 })))
-    return group
-}
-
-function mapPin() {
-    const profile = [new Vector2(0, 0)]
-    for (let a = -0.62; a <= Math.PI / 2 + 0.001; a += 0.1) profile.push(new Vector2(0.17 * Math.cos(a), 0.42 + 0.17 * Math.sin(a)))
-    profile.push(new Vector2(0, 0.59))
-    const pin = new Group()
-    pin.add(new Mesh(new LatheGeometry(profile, 40), new MeshStandardMaterial({ color: '#d23c35', roughness: 0.3 })))
-    const eye = new Mesh(new CylinderGeometry(0.07, 0.07, 0.35, 32), new MeshStandardMaterial({ color: '#fff', roughness: 0.5 }))
-    eye.rotation.x = Math.PI / 2
-    eye.position.y = 0.42
-    pin.add(eye)
-    return pin
-}
-
-/** Something that rests on the table and leaves the picture (`to`) as the page scrolls. Positions are centres. */
-interface Drifter { obj: Object3D; from: Vector3; to: Vector3; rest: V3; turn: V3 }
+/** Something that rests on the table and leaves the picture (`to`) as the page scrolls, `late` (0-1 of the scroll) after the first. */
+interface Drifter { toy: Toy; from: Vector3; over: Vector3; to: Vector3; rest: V3; turn: V3; late: number }
 
 export async function open3d(canvas: HTMLCanvasElement, hero: HTMLElement, steps: HTMLElement, notebook: Notebook, lang: string) {
     const phoneSized = matchMedia('(max-width: 880px)').matches
-    const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
-    renderer.toneMapping = NeutralToneMapping
-    renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = PCFShadowMap
-
     const scene = new Scene()
-    const pmrem = new PMREMGenerator(renderer)
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    scene.environmentIntensity = 0.6
-    pmrem.dispose()
-    scene.add(new AmbientLight('#fff4e0', 0.9))
-    // Morning light from the upper left, warm.
-    const sun = new DirectionalLight('#fff1d8', 2.6)
-    sun.position.set(-3.5, 6, 2.5)
-    sun.castShadow = true
-    sun.shadow.mapSize.setScalar(phoneSized ? 1024 : 2048)
-    sun.shadow.radius = 5
-    sun.shadow.normalBias = 0.02
-    Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 14 })
-    scene.add(sun)
-
+    const renderer = studio(canvas, scene, 3.4, phoneSized ? 1024 : 2048)
     const camera = new PerspectiveCamera(28, 1, 0.1, 40)
-    const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    const model = async (name: string) => (await gltf.loadAsync(url[`./${name}.glb`])).scene
-
-    // Phones skip the two big props: less to download and draw.
-    const [ginger, lime, onion, spoon, bowl, board, screens] = await Promise.all([
-        model('food_ginger_01'), model('food_lime_01'), model('yellow_onion'), model('wooden_spoon'),
-        phoneSized ? null : model('wooden_bowl_02'), phoneSized ? null : model('wooden_cutting_board'),
-        new TextureLoader().loadAsync(url[`./steps-${lang}.webp`]),
-        document.fonts.load('700 80px Kalam'), document.fonts.load('400 80px Kalam'),
-        document.fonts.load('500 40px "Familjen Grotesk"'), document.fonts.load('700 40px "Familjen Grotesk"'),
-    ])
+    const [screens] = await Promise.all([appScreens(lang), fonts()])
 
     // --- Table: only its shadows are drawn, so the page's own paper is the table top.
-    const shade = new ShadowMaterial({ color: '#2a2412', opacity: 0.3 })
+    const SHADE = 0.34
+    const shade = new ShadowMaterial({ color: '#3a2c14', opacity: SHADE })
     const table = new Mesh(new PlaneGeometry(30, 30), shade)
     table.rotation.x = -Math.PI / 2
     table.receiveShadow = true
     scene.add(table)
 
-    // --- The book, and the phone it turns into: both centred in `slab`, one outline between them (see draw).
-    const slab = new Group(), book = new Group()
-    const coverMaterial = new MeshStandardMaterial({ color: C.pandan, roughness: 0.7 })
-    const paperMaterial = new MeshStandardMaterial({ color: '#efe9d9', roughness: 0.95 })
-    const pageMaterial = new MeshStandardMaterial({ map: bookPage(notebook), roughness: 0.92 })
-    const cover = new Mesh(new ExtrudeGeometry(rounded(BOOK.w + 0.05, BOOK.h + 0.05, 0.03, 0.12), { depth: 0.02, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2 }), coverMaterial)
-    const pages = new Mesh(new ExtrudeGeometry(rounded(BOOK.w, BOOK.h, 0.02, 0.1), { depth: BOOK.top - 0.045, bevelEnabled: false }), paperMaterial)
-    pages.position.z = 0.035
-    const page = face(rounded(BOOK.w, BOOK.h, 0.02, 0.1), BOOK.w, BOOK.h, pageMaterial)
-    page.position.z = BOOK.top
-    book.add(cover, pages, page)
-
-    const body = new Mesh(
-        new ExtrudeGeometry(rounded(PHONE.w - 0.04, PHONE.h - 0.04, 0.13), { depth: 0.06, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 4, curveSegments: 16 }).translate(0, 0, -0.03),
-        new MeshStandardMaterial({ color: C.phone, roughness: 0.35, metalness: 0.5 }),
-    )
-    screens.colorSpace = SRGBColorSpace
-    screens.anisotropy = 8
-    screens.repeat.x = 1 / 3
-    const sw = PHONE.w - 0.07, sh = sw * (1688 / 780)
-    // Clear below, solid above, a soft edge between: sliding it wipes the screen down over the page.
-    const wipe = drawn(4, 256, c => {
-        const g = c.createLinearGradient(0, 0, 0, 256)
-        g.addColorStop(0.47, '#fff')
-        g.addColorStop(0.53, '#000')
-        c.fillStyle = g
-        c.fillRect(0, 0, 4, 256)
-    })
-    wipe.colorSpace = NoColorSpace
-    wipe.repeat.y = 0.46
-    const glassMaterial = new MeshBasicMaterial({ map: screens, alphaMap: wipe, toneMapped: false, transparent: true })
-    const glass = face(rounded(sw, sh, 0.11), sw, sh, glassMaterial)
-    slab.add(book, body, glass)
-    scene.add(slab)
-    /** Book colours, each on its way to the phone's. */
-    const tints = [coverMaterial, paperMaterial, pageMaterial].map(m => ({ now: m.color, book: m.color.clone() }))
-    const phoneColour = new Color(C.phone)
+    const bookPhone = openBook(notebook, screens)
+    scene.add(bookPhone.slab)
 
     // --- Things on the table
     const drifters: Drifter[] = []
-    /** `size`: scale. `at`: x,z on the table (y is worked out so it rests on `floor`). */
-    const put = (source: Object3D | null, size: number, at: [number, number], rest: V3, to: V3, turn: V3, floor = 0) => {
-        if (!source) return
-        const inner = source.clone(), obj = new Group()
-        inner.scale.multiplyScalar(size)
-        inner.updateMatrixWorld(true)
-        inner.position.sub(new Box3().setFromObject(inner).getCenter(new Vector3()))
-        obj.add(inner)
-        obj.rotation.set(...rest)
-        const box = new Box3().setFromObject(obj)
-        drifters.push({ obj, from: new Vector3(at[0], floor - box.min.y, at[1]), to: new Vector3(...to), rest, turn })
-        scene.add(obj)
-    }
-    const long = chilli(0.09), curled = chilli(0.17)
-    const receipt = new Group()
-    {
-        const g = new PlaneGeometry(0.6, 1.35, 1, 32), p = g.attributes.position
-        for (let i = 0; i < p.count; i++) p.setZ(i, 0.16 * Math.pow(Math.abs(p.getY(i)) / 0.675, 3))
-        g.computeVertexNormals()
-        receipt.add(new Mesh(g, new MeshStandardMaterial({ map: receiptPaper(notebook), roughness: 0.9, side: DoubleSide })))
+    /** As `laid`; `to`: where it leaves the picture. `turn`: how far it turns on the way. */
+    const put = (thing: Object3D, size: number, at: [number, number], rest: V3, to: V3, turn: V3, late: number, floor = 0) => {
+        const toy = laid(thing, size, at, rest, floor), from = toy.position.clone(), goal = new Vector3(...to)
+        drifters.push({ toy, from, over: from.clone().lerp(goal, 0.3).setY(from.y + 1.1), to: goal, rest: [0, 0, 0], turn, late })
+        scene.add(toy)
     }
     const flat = -Math.PI / 2
     // Left side leaves upwards (sideways in one column, where the words are above), right side to the right:
     // nothing crosses the words or the phone's screen.
-    put(board, 4.1, [-0.3, -1.66], [0, 0.1, 0], [-0.5, 5.6, -2.6], [0.5, 0.3, 0.2])
-    put(onion, 5.8, [phoneSized ? 0.1 : -0.62, -1.6], [0, 0.4, 0.1], [phoneSized ? 0.9 : 0.2, 5.2, -0.8], [0.5, 2.2, 0.4], phoneSized ? 0 : 0.17)
-    put(ginger, 1.3, [phoneSized ? 0.6 : 0.1, -1.58], [flat, 0, 0.9], [0.7, 5.4, -0.9], [0.7, 1.1, 0.8], phoneSized ? 0 : 0.17)
-    put(spoon, 4.8, [-1.17, -0.15], [0, 0.06, 0], phoneSized ? [-4.5, 0.6, 0.2] : [-0.3, 8, -0.6], [1.2, 0.3, 0.3])
-    put(lime, 6, [-1.12, 1], [0.2, 0, 1.3], phoneSized ? [-4.5, 0.6, 1.4] : [-0.45, 4.8, 0], [1.4, 0.9, 1.2])
-    put(bowl, 6.4, [1.32, -0.95], [0, 0, 0], [5, 1.4, -0.6], [0.4, 0.6, -0.7])
-    put(receipt, 1, [1.24, 0.6], [flat, 0, -0.2], [4.6, 1.8, 1], [0.8, -0.6, 0.5])
-    put(long, 1, [0.4, 1.48], [0, 0.25, 0], [4.4, 0.4, 2], [1.1, 1.7, 0.9])
     if (!phoneSized) {
-        const inBowl: V3[] = [[0.2, 0.4, 0.25], [-0.15, 1.7, 0.2], [0.1, 2.8, -0.2], [0.25, -0.7, 0.3]]
-        inBowl.forEach((rest, i) => put(i % 2 ? long : curled, 0.9, [1.3 + (i % 2) * 0.06, -0.99 + i * 0.03], rest, [5 + i * 0.1, 1.8, -0.6], [0.4, 0.6, 0.4], 0.3 + i * 0.05))
+        put(board(), 0.98, [-0.32, -1.72], [0, 0.07, 0], [-0.5, 5.8, -2.6], [0.5, 0.3, 0.2], 0.1)
+        put(tomato(), 0.86, [0.28, -1.76], [0, 0.5, 0], [0.9, 5.6, -1.4], [0.6, 1.8, -0.5], 0.03, 0.11)
+        put(dish(), 0.8, [1.42, -0.98], [0, 0.4, 0], [5.4, 1.8, -0.6], [0.3, 1.2, -0.5], 0.06)
+        put(lime(), 0.62, [-1.5, 0.78], [1.4, 0, 0.7], [0.1, 5.6, -0.4], [1.4, 0.9, 1.2], 0.02)
     }
-    // The pin stands on the saved place, leaves with the rest, and comes back for "Saved".
-    const pin = mapPin()
-    scene.add(pin)
+    const top = phoneSized ? 0 : 0.11
+    put(shallot(), 0.84, [phoneSized ? 0.05 : -0.92, phoneSized ? -1.52 : -1.72], [0, 0, 0.12], [phoneSized ? 0.9 : -0.3, 5.4, -0.8], [0.5, 2.2, 0.4], 0, top)
+    put(garlic(), 0.76, [phoneSized ? 0.55 : -0.36, phoneSized ? -1.45 : -1.66], [0, 0.4, -0.08], [0.5, 5.6, -0.9], [0.7, 1.1, 0.8], 0.05, top)
+    put(spoon(), 0.86, [-1.22, -0.25], [0.02, 0.06, 0], phoneSized ? [-4.5, 0.6, 0.2] : [-0.3, 8, -0.6], [1.2, 0.3, 0.3], 0.08)
+    put(halfLime(), 0.86, [-1.12, 1.06], [0.25, 0.4, 0.12], phoneSized ? [-4.5, 0.6, 1.4] : [-0.45, 5, 0], [1.4, 0.9, 1.2], 0.02)
+    put(receipt(receiptPaper(notebook)), 0.96, [1.3, 0.5], [flat, 0, -0.17], [4.8, 1.8, 1], [0.8, -0.6, 0.5], 0.03)
+    put(chilli(0.13), 0.98, [1.02, 1.46], [0, 0.3, 0], [4.6, 0.4, 2], [1.1, 1.7, 0.9], 0)
+    // The pencil lies across the empty end of the page.
+    put(pencil(), 0.98, [0.16, 0.73], [0, 0, Math.PI / 2 + 0.0001], [4.6, 2.4, 0.6], [0.4, 1.6, 0.6], 0.09, BOOK.top + 0.005)
+    drifters.at(-1)!.toy.children[0].children[0].rotation.set(0, 0.32, Math.PI / 2, 'YXZ')
 
-    scene.traverse(o => {
-        if (!(o instanceof Mesh) || o === table || o === glass) return
-        o.castShadow = o !== page
-        o.receiveShadow = true
-    })
+    // The pin stands on the saved place, leaves with the rest, and comes back for "Saved".
+    const pin = new Toy(mapPin())
+    scene.add(pin)
+    castShadows(scene)
+    bookPhone.page.castShadow = true
 
     // --- Scroll
     const pinned = steps.querySelector('.wrap')!, title = steps.querySelector('h2')!, list = steps.querySelector('ol')!
     const HEAD = 80 // the sticky header; the steps stop under it (5rem in Scene3D.astro)
-    const target = new Vector3()
+    const target = new Vector3(), a = new Vector3(), b = new Vector3()
     let width = 0, height = 0
-    /** Current (eased) values. rise: 0 hero, 1 phone up. step: 0-2. */
-    const now = { rise: 0, step: 0, px: 0, py: 0 }
+    /** Springs. rise: 0 hero, 1 phone up. step: 0-2. px, py: the pointer. */
+    const now = { rise: new Spring(0, 9), step: new Spring(0, 7), px: new Spring(0, 5), py: new Spring(0, 5) }
     const pointer = { x: 0, y: 0 }
+    /** Seconds since the things on the table started to drop in. */
+    let arrived = 9
 
     const resize = () => {
         const { clientWidth, clientHeight } = canvas
@@ -345,7 +121,7 @@ export async function open3d(canvas: HTMLCanvasElement, hero: HTMLElement, steps
     }
 
     const draw = () => {
-        const { rise, step } = now
+        const rise = now.rise.at, step = now.step.at
         const look = smoothstep(rise, 0, 0.9)
 
         // The page says where the scene sits: over the book in the hero, then beside the steps.
@@ -363,45 +139,30 @@ export async function open3d(canvas: HTMLCanvasElement, hero: HTMLElement, steps
         camera.zoom = (unit * 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * distance) / height
         camera.setViewOffset(width, height, width / 2 - x, height / 2 - y, width, height)
 
-        const elevation = lerp(1.02, 0.13, look) + now.py * 0.05
-        const around = now.px * 0.09
+        const elevation = lerp(1.02, 0.13, look) + now.py.at * 0.05
+        const around = now.px.at * 0.09
         target.set(0, lerp(0, 1.45, look), 0)
         camera.position.set(Math.sin(around) * Math.cos(elevation), Math.sin(elevation), Math.cos(around) * Math.cos(elevation)).multiplyScalar(distance).add(target)
         camera.lookAt(target)
 
-        // The book stands up, squeezes to the phone's width while its page becomes the screen, then the phone's body
-        // thickens around it. After that it leans a little differently at each step.
-        const stand = smoothstep(rise, 0.16, 0.82), squeeze = smoothstep(rise, 0.36, 0.86)
-        const lit = smoothstep(rise, 0.42, 0.68), darken = smoothstep(rise, 0.58, 0.74), harden = smoothstep(rise, 0.68, 0.92)
-        const lean = (narrow ? -0.1 : -0.32) + Math.sin(step * Math.PI) * 0.3 + step * 0.08
-        slab.position.y = lerp(BOOK.top / 2, 1.45, stand)
-        slab.rotation.set(lerp(-Math.PI / 2, -0.04, stand), lerp(0, lean, stand), lerp(-0.016, 0, stand))
-        const wide = lerp(BOOK.w / PHONE.w, 1, squeeze), tall = lerp(BOOK.h / PHONE.h, 1, squeeze)
-        const thick = lerp(1, 0.4, harden), shell = lerp(0.3, 1, harden)
-        // Ends just inside the phone, so the body covers it.
-        book.scale.set(lerp(1, (PHONE.w * 0.97) / (BOOK.w + 0.07), squeeze), lerp(1, (PHONE.h * 0.98) / (BOOK.h + 0.07), squeeze), thick)
-        book.position.z = (-BOOK.top / 2) * thick
-        book.visible = harden < 1
-        body.scale.set(wide, tall, shell)
-        body.visible = harden > 0
-        glass.scale.set(wide, tall, 1)
-        glass.position.z = Math.max((BOOK.top / 2) * thick, 0.05 * shell) + 0.0015
-        glass.visible = lit > 0
-        wipe.offset.y = lit * 0.54
-        for (const c of tints) c.now.lerpColors(c.book, phoneColour, darken)
-        screens.offset.x = step / 3
+        // It leans a little differently at each step.
+        bookPhone.pose(rise, step, (narrow ? -0.12 : -0.34) + Math.sin(step * Math.PI) * 0.42 + step * 0.1, around)
 
-        for (const d of drifters) {
-            const k = smoothstep(rise, 0.02, 0.6)
-            d.obj.visible = k < 1
-            d.obj.position.lerpVectors(d.from, d.to, k)
-            d.obj.rotation.set(d.rest[0] + d.turn[0] * k, d.rest[1] + d.turn[1] * k, d.rest[2] + d.turn[2] * k)
-        }
-        const lift = smoothstep(rise, 0.04, 0.6), arrive = smoothstep(step, 1.1, 2)
+        drifters.forEach((d, i) => {
+            const k = smoother(seg(rise, 0.01 + d.late, 0.5 + d.late)), land = seg(arrived, i * 0.07, i * 0.07 + 0.55)
+            d.toy.visible = k < 1 && land > 0
+            // A curve that lifts off the table first, then goes its own way.
+            a.lerpVectors(d.from, d.over, k)
+            d.toy.position.copy(a.lerp(b.lerpVectors(d.over, d.to, k), k))
+            d.toy.position.y += (1 - smoother(land)) * 0.7
+            d.toy.rotation.set(d.turn[0] * k, d.turn[1] * k, d.turn[2] * k)
+            d.toy.scale.setScalar(Math.max(back(land), 0.01))
+        })
+        const lift = smoother(seg(rise, 0.02, 0.55)), arrive = smoothstep(step, 1.1, 2)
         pin.position.set(lerp(-0.37, lerp(1.3, narrow ? 0.62 : 0.84, arrive), lift), BOOK.top + lerp(0, lerp(4.8, narrow ? 0.5 : 1.3, arrive), lift), lerp(0.42, 0.4, lift))
         pin.rotation.set(lerp(-0.75, 0, lift), lerp(0, arrive * Math.PI * 2 - 0.3, lift), 0)
         pin.scale.setScalar(lerp(0.62, narrow ? 0.7 : 0.95, lift))
-        shade.opacity = lerp(0.3, 0, smoothstep(rise, 0.02, 0.24)) // shadows go with the things that cast them
+        shade.opacity = lerp(SHADE, 0, smoothstep(rise, 0.02, 0.24)) // shadows go with the things that cast them
         renderer.render(scene, camera)
     }
 
@@ -414,12 +175,11 @@ export async function open3d(canvas: HTMLCanvasElement, hero: HTMLElement, steps
         const goal = { ...goals(), px: pointer.x, py: pointer.y }
         steps.dataset.step = String(goal.step)
         steps.toggleAttribute('data-up', goal.rise > 0.97)
-        let moving = false
-        for (const key of ['rise', 'step', 'px', 'py'] as const) {
-            now[key] = damp(now[key], goal[key], key === 'px' || key === 'py' ? 4 : 9, dt)
-            if (Math.abs(now[key] - goal[key]) < 0.0004) now[key] = goal[key]
-            else moving = true
-        }
+        let moving = arrived < 2
+        arrived += dt
+        for (const key of ['rise', 'step', 'px', 'py'] as const) moving = now[key].step(goal[key], dt) || moving
+        for (const { toy } of drifters) moving = toy.step(dt, 0.5) || moving
+        moving = pin.step(dt, 0.3) || moving
         resize()
         draw()
         if (moving) wake()
@@ -428,19 +188,35 @@ export async function open3d(canvas: HTMLCanvasElement, hero: HTMLElement, steps
 
     // Draw the end once, unseen, so the phone's shaders and screens are ready before the first scroll.
     resize()
-    now.rise = 1
+    now.rise.at = 1
     await renderer.compileAsync(scene, camera)
     draw()
-    Object.assign(now, goals())
+    const first = goals()
+    now.rise.at = first.rise
+    now.step.at = first.step
+    if (first.rise < 0.1) arrived = -0.15
     draw()
     wake()
     addEventListener('scroll', wake, { passive: true })
     new ResizeObserver(wake).observe(canvas)
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }).observe(canvas)
+    new IntersectionObserver(all => { visible = all.at(-1)!.isIntersecting; if (visible) wake() }).observe(canvas)
+
+    // --- Tap: whatever is under the finger hops. The canvas lets every click through, so listen on the page.
+    const ray = new Raycaster(), spot = new Vector2(), toys = [...drifters.map(d => d.toy), pin]
+    const under = (e: MouseEvent) => {
+        if (now.rise.at > 0.3 || (e.target as Element).closest('a, button, header')) return
+        const box = canvas.getBoundingClientRect()
+        ray.setFromCamera(spot.set(((e.clientX - box.left) / width) * 2 - 1, 1 - ((e.clientY - box.top) / height) * 2), camera)
+        let hit: Object3D | null = ray.intersectObjects(toys)[0]?.object ?? null
+        while (hit && !(hit instanceof Toy)) hit = hit.parent
+        return hit ?? undefined
+    }
+    window.addEventListener('click', e => { under(e)?.hop(); wake() })
     if (matchMedia('(hover: hover)').matches) {
-        addEventListener('pointermove', e => {
+        window.addEventListener('pointermove', e => {
             pointer.x = (e.clientX / innerWidth) * 2 - 1
             pointer.y = (e.clientY / innerHeight) * 2 - 1
+            document.documentElement.classList.toggle('can-tap', !!under(e))
             wake()
         }, { passive: true })
     }

@@ -5,7 +5,7 @@ import sharp from 'sharp'
 import { LANGS, t } from '../src/i18n'
 
 const input = new URL('../../bukuresipi-flutter/store/screens/raw-generated/', import.meta.url)
-const output = new URL('../public/screens/', import.meta.url)
+const output = new URL('../src/assets/screens/', import.meta.url)
 mkdirSync(output, { recursive: true })
 for (const lang of LANGS) {
     for (const { id } of t(lang).home.tour) {

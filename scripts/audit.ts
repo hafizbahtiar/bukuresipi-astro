@@ -28,10 +28,11 @@ for (const file of pages) {
             assert(!ids.has(id), `${path}: duplicate id ${id}`)
             ids.add(id)
         }
-        for (const attr of ['href', 'src', 'poster', 'srcset']) {
+        for (const attr of ['href', 'src', 'poster']) {
             const value = el.getAttribute(attr)
             if (value) links.push(value)
         }
+        for (const size of el.getAttribute('srcset')?.split(',') ?? []) links.push(size.trim().split(' ')[0])
     } })
     await parser.transform(new Response(page)).text()
     const count = (selector: string) => elements.get(selector) ?? 0
@@ -52,7 +53,7 @@ for (const file of pages) {
         const data = JSON.parse(match[1])
         if (data['@type'] === 'MobileApplication') assert.equal(data.downloadUrl, STORES.play)
     }
-    const expected = path === '/' || path === '/en' ? 2 : path.endsWith('/family/join') ? 1 : 0
+    const expected = path === '/' || path === '/en' ? 3 : path.endsWith('/family/join') ? 1 : 0
     assert.equal(links.filter(link => link === STORES.play).length, expected, path)
     installs += expected
     for (const link of links) {

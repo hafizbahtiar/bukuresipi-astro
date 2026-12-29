@@ -12,10 +12,10 @@ email links open (`/auth/verify`, `/auth/reset`, `/auth/forgot`, and `/en/auth/.
 | `bun run audit` | Build and check links, assets, release copy, forms and search metadata on every page |
 | `bun run deploy` | build + `wrangler deploy` (Worker `bukuresipi-astro`, domains bukuresipi.com + www) |
 | `bun run secrets:push [--dry-run]` | push `.env` Worker secrets (none yet) to `bukuresipi-astro`; skips `PUBLIC_*` build settings |
-| `bun run screens` | Convert the sibling Flutter repo’s `store/screens/raw-generated` sample captures to responsive WebP files in `public/screens`. Run after `./store/screens.sh` in Flutter. |
+| `bun run screens` | Convert the sibling Flutter repo’s `store/screens/raw-generated` sample captures to responsive WebP files in `src/assets/screens`. Run after `./store/screens.sh` in Flutter. |
 | `bun run icons` | regenerate `public/*.png` from `public/favicon.svg` and `scripts/og.html` (needs Brave/Chrome) |
 
-- Copy for both languages: `src/i18n.ts`. The Google Play link lives in `STORES.play`. The localized badges in `public/badges/` come from [Google Play](https://play.google.com/intl/en_us/badges/).
+- Copy for both languages: `src/i18n.ts`. The Google Play link lives in `STORES.play`. The localized badges in `src/assets/badges/` come from [Google Play](https://play.google.com/intl/en_us/badges/).
 - SEO: `src/layouts/Base.astro` (canonical, hreflang, Open Graph, X card, JSON-LD), `sitemap.xml`, `robots.txt`.
 - Android App Links use `public/.well-known/assetlinks.json`. See below.
 
