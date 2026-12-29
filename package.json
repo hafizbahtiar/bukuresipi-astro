@@ -22,6 +22,8 @@
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
+    "@types/three": "^0.188.0",
+    "three": "0.188.0",
     "wrangler": "4.156.1"
   }
 }

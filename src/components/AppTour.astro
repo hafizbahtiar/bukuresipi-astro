@@ -1,15 +1,31 @@
 ---
 import { type Lang, t } from "../i18n";
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props {
+    lang: Lang;
+    /** Prototype: one section for "Explore" and "See how it works". A feature with a video replaces its screens. */
+    merged?: boolean;
+}
+const { lang, merged = false } = Astro.props;
 const s = t(lang).home;
+const screen = (id: string) => s.tour.find((x) => x.id === id)!;
+const video = (id: string, label: string) => ({ ...s.features.find((f) => f.id === id)!, label });
+const items: { id: string; label: string; title: string; text: string; steps?: string[][] }[] = merged
+    ? [
+        screen("01-home"),
+        screen("04-pantry"),
+        video("shopping", screen("05-shopping").label),
+        video("map", screen("08-map").label),
+        video("receipts", screen("07-receipts").label),
+        video("family", lang === "en" ? "Family" : "Keluarga"),
+    ]
+    : s.tour;
 ---
 
-<section id="terokai" class="wrap tour" aria-labelledby="tour-title">
+<section id="terokai" class:list={["wrap tour", { merged }]} aria-labelledby="tour-title">
     <h2 id="tour-title">{s.tourTitle}</h2>
     <fieldset aria-labelledby="tour-title">
-        {s.tour.map(({ id, label, title, text }, index) => (
+        {items.map(({ id, label, title, text, steps }, index) => (
             <>
                 <input type="radio" name="screen" id={id} checked={index === 0}
                     aria-controls={`panel-${id}`} aria-describedby={`copy-${id}`} />
@@ -18,12 +34,22 @@ const s = t(lang).home;
                     <figcaption id={`copy-${id}`}>
                         <h3>{title}</h3>
                         <p>{text}</p>
+                        {/* The video shows these words itself. */}
+                        {steps && <ol class="visually-hidden">{steps.map(([name, what]) => <li>{name}. {what}</li>)}</ol>}
                     </figcaption>
-                    <picture>
-                        <source media="(min-width: 760px)" srcset={`/screens/${id}-tablet-${lang}.webp`} />
-                        <img loading="lazy" decoding="async" src={`/screens/${id}-phone-${lang}.webp`}
-                            width="780" height="1688" alt={`Bukuresipi · ${label}`} />
-                    </picture>
+                    {steps ? (
+                        <video class="how-video" poster={`/video/${id}-${lang}.webp`} width="1080" height="1080"
+                            muted loop playsinline controls preload="none" aria-label={title}>
+                            <source src={`/video/${id}-${lang}.webm`} type='video/webm; codecs="av01.0.08M.08, opus"' />
+                            <source src={`/video/${id}-${lang}.mp4`} type="video/mp4" />
+                        </video>
+                    ) : (
+                        <picture>
+                            <source media="(min-width: 760px)" srcset={`/screens/${id}-tablet-${lang}.webp`} />
+                            <img loading="lazy" decoding="async" src={`/screens/${id}-phone-${lang}.webp`}
+                                width="780" height="1688" alt={`Bukuresipi · ${label}`} />
+                        </picture>
+                    )}
                 </figure>
             </>
         ))}
@@ -92,7 +118,18 @@ const s = t(lang).home;
         box-shadow: 0 .6rem 1.3rem #183b2426;
     }
     img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+    video {
+        display: block;
+        justify-self: center;
+        width: min(100%, 28rem);
+        height: auto;
+        border-radius: 1.25rem;
+        background: var(--paper);
+        box-shadow: 0 .6rem 1.3rem #183b2426;
+    }
     small { display: block; margin-top: .65rem; color: var(--ink-soft); }
+    /* Same height for every tab, so switching does not move the page. */
+    @media (min-width: 760px) { .merged figure { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); min-height: 32.5rem; } }
     @media (max-width: 759.98px) {
         figure { grid-template-columns: minmax(0, 1fr); }
         picture { width: min(100%, 17rem); margin-inline: auto; }

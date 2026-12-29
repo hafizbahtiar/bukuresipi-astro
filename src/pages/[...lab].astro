@@ -1,0 +1,13 @@
+---
+// Prototype of the 3D opening: /lab/3d and /en/lab/3d. Dev server only, so a deploy never publishes it.
+import Landing from '../components/Landing.astro'
+
+export const getStaticPaths = () => import.meta.env.DEV
+    ? [
+        { params: { lab: 'lab/3d' }, props: { lang: 'ms' as const } },
+        { params: { lab: 'en/lab/3d' }, props: { lang: 'en' as const } },
+    ]
+    : []
+---
+
+<Landing lang={Astro.props.lang} scene3d />
