@@ -15,11 +15,11 @@ const ms = {
     other: { lang: 'en' as Lang, label: 'English', short: 'EN' },
     nav: { explore: "Terokai", how: 'Cara guna', faq: 'Soalan lazim', get: 'Muat turun' },
     home: {
-        title: "Bukuresipi | Resipi, tempat makan dan bajet bulanan",
-        description: "Simpan resipi dari TikTok, cari kedai dan pasar berdekatan, rancang belanja keluarga, kongsi bil dan jejak bajet makan dengan Bukuresipi untuk Android.",
+        title: "Bukuresipi | Aplikasi simpan resipi dan tempat makan",
+        description: "Aplikasi Android percuma: simpan resipi dari TikTok, cari kedai dan pasar berdekatan, rancang belanja keluarga, kongsi bil dan jejak bajet makan.",
         ogAlt: 'Bukuresipi: resipi dari TikTok tersalin ke dalam buku latihan',
         h1: "Nak masak apa? Nak makan di mana?",
-        lead: "Jumpa resipi atau kedai menarik semasa skrol? Kongsi pautan atau tangkapan skrin ke Bukuresipi. Bila tiba waktu makan, cari resipi ikut bahan di dapur atau buka peta untuk pilih kedai.",
+        lead: "Bukuresipi ialah aplikasi Android percuma untuk menyimpan resipi dan tempat makan yang anda jumpa semasa skrol. Kongsi pautan atau tangkapan skrin, kemudian cari resipi ikut bahan di dapur atau pilih kedai di peta.",
         install: 'Dapatkan Bukuresipi di Google Play',
         play: 'Google Play',
         notebook: {
@@ -109,6 +109,7 @@ const ms = {
         platforms: ['TikTok', 'Instagram', 'Facebook', 'YouTube', 'Google Maps', 'Laman web resipi', 'Tangkap layar'],
         faqTitle: 'Soalan lazim',
         faq: [
+            ["Apa itu Bukuresipi?", "Bukuresipi ialah aplikasi Android percuma dari Malaysia. Kongsi pautan TikTok, Instagram, Facebook atau YouTube, dan aplikasi menyimpannya sebagai resipi dengan bahan dan langkah, atau sebagai tempat makan di peta anda. Ada juga senarai belanja keluarga, kongsi bil dan rekod bajet makan. Bukuresipi dibangunkan oleh Tri Digital Niaga, Kuala Lumpur."],
             ["Boleh tulis resipi sendiri?", "Boleh. Tulis bahan dan langkah, tambah gambar dan pilih siapa yang boleh melihat resipi. Pilih “Hanya saya” untuk simpanan peribadi."],
             ["Bagaimana saya catat kalori?", "Ambil gambar makanan atau pilih item yang anda makan daripada resit. Semak jenis hidangan dan saiz sajian. Tetapkan sasaran harian untuk membandingkannya dengan anggaran kalori anda."],
             ["Boleh minta e-Invois daripada kedai?", "Jika resit mempunyai kod QR e-Invois, imbas kod itu dan semak alamat laman sebelum membuka pautan peniaga. Lengkapkan permohonan di laman tersebut."],
@@ -432,11 +433,11 @@ const en: typeof ms = {
     other: { lang: 'ms', label: 'Bahasa Melayu', short: 'BM' },
     nav: { explore: "Explore", how: 'How it works', faq: 'FAQ', get: 'Get the app' },
     home: {
-        title: "Bukuresipi | Recipes, food map and spending tracker",
-        description: "Save recipes from TikTok, find nearby restaurants and markets, plan family shopping, split bills and track your food budget with Bukuresipi for Android.",
+        title: "Bukuresipi | App to save recipes and places to eat",
+        description: "Free Android app: save recipes from TikTok, find nearby restaurants and markets, plan family shopping, split bills and track your food budget.",
         ogAlt: 'Bukuresipi: a TikTok recipe copied into an exercise book',
         h1: "Cooking tonight or heading out?",
-        lead: "Share a link or screenshot with Bukuresipi. Find a recipe using what’s in your kitchen, pick a nearby spot on the map or scan a receipt to track spending.",
+        lead: "Bukuresipi is a free Android app for saving the recipes and places to eat you find while scrolling. Share a link or screenshot, then find a recipe using what’s in your kitchen or pick a nearby spot on the map.",
         install: 'Get Bukuresipi on Google Play',
         play: 'Google Play',
         notebook: {
@@ -525,6 +526,7 @@ const en: typeof ms = {
         platforms: ['TikTok', 'Instagram', 'Facebook', 'YouTube', 'Google Maps', 'Recipe websites', 'Screenshots'],
         faqTitle: 'Frequently asked questions',
         faq: [
+            ["What is Bukuresipi?", "Bukuresipi is a free Android app from Malaysia. Share a TikTok, Instagram, Facebook or YouTube link, and the app saves it as a recipe with ingredients and steps, or as a place to eat on your map. It also has a family shopping list, bill splitting and a food budget. Bukuresipi is made by Tri Digital Niaga, Kuala Lumpur."],
             ["Can I add my own recipes?", "Yes. Write down the ingredients and steps, add a photo and choose who can see the recipe. Choose “Only me” to keep it private."],
             ["How do I log calories?", "Take a meal photo or select what you ate from a receipt. Check the dishes and portions, then compare your estimated calories with a daily target you set."],
             ["Can I request an e-Invoice?", "If your receipt has an e-Invoice QR code, scan it and check the web address before opening the merchant’s link. Complete the request on their website."],

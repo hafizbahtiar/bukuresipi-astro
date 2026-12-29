@@ -64,5 +64,11 @@ for (const file of pages) {
         assert(pages.includes(local + '.html') || await Bun.file('dist/' + local).exists(), `${path}: ${link}`)
     }
 }
+for (const file of ['index.html', 'en.html']) {
+    // Google reads "bukuresipi" as a typo of "buku resepi": both home pages must say in plain words that it is an app.
+    const page = await Bun.file('dist/' + file).text()
+    assert.match(page, /<title>Bukuresipi \| (App|Aplikasi) /, file)
+    assert.match(page, /<p class="lead"[^>]*>Bukuresipi (is a free Android app|ialah aplikasi Android percuma) /, file)
+}
 assert.deepEqual(found, listed)
 console.log(`${pages.length} pages, ${listed.size} sitemap entries, ${installs} Google Play links checked`)

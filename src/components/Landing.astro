@@ -15,18 +15,24 @@ const { lang } = Astro.props;
 const s = t(lang).home;
 const n = s.notebook;
 
+// The @ids tie these together: "Bukuresipi" is one name for the maker, the site and the app, not a typo of "buku resepi".
+const maker = { "@id": `${SITE}/#organization` };
 const jsonLd = [
     {
         "@context": "https://schema.org",
         "@type": "Organization",
+        ...maker,
         name: "Bukuresipi",
+        legalName: "Tri Digital Niaga",
         url: SITE,
         logo: `${SITE}/icon-512.png`,
+        sameAs: [STORES.play],
     },
     {
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: "Bukuresipi",
+        publisher: maker,
         // People spell it "resepi" as often as "resipi", and split the words.
         alternateName: ["Buku Resipi", "Bukuresepi", "Buku Resepi"],
         url: `${SITE}${pathIn("/", lang)}`,
@@ -36,6 +42,8 @@ const jsonLd = [
         "@context": "https://schema.org",
         "@type": "MobileApplication",
         name: "Bukuresipi",
+        url: `${SITE}${pathIn("/", lang)}`,
+        author: maker,
         operatingSystem: "Android",
         downloadUrl: STORES.play,
         installUrl: STORES.play,
