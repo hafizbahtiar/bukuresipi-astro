@@ -12,7 +12,7 @@ for (const lang of LANGS) {
     test(`phone and tablet previews match the gallery layout in ${lang}`, async () => {
         for (const { id } of t(lang).home.tour) {
             for (const device of ['phone', 'tablet']) {
-                const path = `${import.meta.dir}/../public/screens/${id}-${device}-${lang}.webp`
+                const path = `${import.meta.dir}/../src/assets/screens/${id}-${device}-${lang}.webp`
                 const { width, height, format } = await sharp(path).metadata()
                 expect(format).toBe('webp')
                 expect([width, height]).toEqual(device === 'phone' ? [780, 1688] : [1440, 900])

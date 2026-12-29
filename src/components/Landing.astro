@@ -1,6 +1,7 @@
 ---
 import AppTour from "./AppTour.astro";
 import Base from "../layouts/Base.astro";
+import Ending from "./Ending.astro";
 import { type Lang, pathIn, SITE, STORES, t } from "../i18n";
 import Footer from "./Footer.astro";
 import Header from "./Header.astro";
@@ -69,7 +70,6 @@ const jsonLd = [
         <Scene3D lang={lang} />
         <section class="wrap hero">
             <div class="hero-copy">
-                <p class="eyebrow">{s.eyebrow}</p>
                 <h1>{s.h1}</h1>
                 <p class="lead">{s.lead}</p>
                 <StoreBadges lang={lang} />
@@ -187,7 +187,7 @@ const jsonLd = [
         </section>
 
         <section id="soalan" class="wrap faq">
-            <h2><span class="hl">{s.faqTitle}</span></h2>
+            <h2>{s.faqTitle}</h2>
             <div class="faq-list">
                 {
                     s.faq.map(([q, a]) => (
@@ -204,69 +204,31 @@ const jsonLd = [
             </div>
         </section>
 
-        <section class="cta" id="download">
-            <div class="wrap">
-                <div class="cta-page">
-                    <h2>{s.ctaTitle}</h2>
-                    <p>{s.ctaText}</p>
-                    <StoreBadges lang={lang} />
-                </div>
-            </div>
-        </section>
+        <Ending lang={lang} />
     </main>
     <Footer lang={lang} nav />
 </Base>
 
 <style>
     .home {
-        --page-indent: clamp(1.5rem, 4vw, 2.75rem);
         padding-block: 0;
         /* The tilted book's back page pokes past the edge on phones; clip (not hidden) keeps no scroll container. */
         overflow-x: clip;
     }
-    .hl {
-        background: linear-gradient(
-            transparent 56%,
-            color-mix(in srgb, var(--kunyit) 62%, transparent) 56% 92%,
-            transparent 92%
-        );
-        padding-inline: 0.08em;
-        -webkit-box-decoration-break: clone;
-        box-decoration-break: clone;
-    }
-
     .hero {
         display: grid;
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
         gap: clamp(2rem, 5vw, 4.5rem);
         align-items: center;
         padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 5.5rem);
-        padding-left: var(--page-indent);
     }
     /* Grid children may shrink below their content (the link chip never wraps). */
     .hero > * {
         min-width: 0;
     }
-    .eyebrow {
-        display: flex;
-        align-items: center;
-        gap: 0.7rem;
-        margin-bottom: 1.1rem;
-        font-size: var(--step--1);
-        font-weight: 600;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--ink-soft);
-    }
-    .eyebrow::before {
-        content: "";
-        width: 1.8rem;
-        height: 1px;
-        background: var(--margin);
-    }
     h1 {
-        font-size: var(--step-4);
-        max-width: 14ch;
+        /* Keeps "Nak makan di mana?" on one line at every width. */
+        font-size: clamp(2.15rem, 1.2rem + 2.8vw, 3.6rem);
     }
     .lead {
         margin-block: 1.35rem 1.9rem;
@@ -279,7 +241,7 @@ const jsonLd = [
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        margin-top: 1rem;
+        margin-top: 1.6rem;
         padding-bottom: 0.1rem;
         color: var(--pandan-deep);
         font-weight: 600;
@@ -462,12 +424,14 @@ const jsonLd = [
         );
         color: #fff;
     }
-    .steps-band .wrap {
-        padding-left: var(--page-indent);
-    }
     .steps-band h2,
+    .honest h2,
     .faq h2 {
         font-size: var(--step-3);
+    }
+    .honest h2,
+    .faq h2 {
+        color: var(--pandan-deep);
     }
     .how {
         display: grid;
@@ -522,19 +486,7 @@ const jsonLd = [
     }
 
     .honest {
-        margin-block: clamp(3rem, 7vw, 5rem);
-        padding: clamp(1.5rem, 4vw, 2.25rem) 0 clamp(1.5rem, 4vw, 2.25rem)
-            var(--page-indent);
-        border-top: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
-    }
-    .honest h2 {
-        font-family: var(--hand);
-        font-weight: 700;
-        font-size: clamp(2.3rem, 4.5vw, 3.3rem);
-        line-height: 1;
-        letter-spacing: 0;
-        color: var(--pandan-deep);
+        padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 5vw, 3.5rem);
     }
     .honest-lead {
         margin-top: 0.9rem;
@@ -544,70 +496,72 @@ const jsonLd = [
     }
     .honest dl {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1.5rem 3rem;
-        margin: 2rem 0 0;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.75rem clamp(1.5rem, 4vw, 3rem);
+        margin: 2.5rem 0 0;
+    }
+    .honest dl > div {
+        padding-top: 1rem;
+        border-top: 2px solid var(--pandan);
     }
     .honest dt {
         font-weight: 700;
-    }
-    .honest dt::before {
-        content: "*";
-        margin-right: 0.25rem;
-        font-family: var(--hand);
-        font-size: 1.5em;
-        color: var(--margin);
     }
     .honest dd {
         margin: 0.35rem 0 0;
         color: var(--ink-soft);
     }
 
+    .platforms,
+    .faq {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+        align-items: start;
+    }
     .platforms {
-        padding-block: clamp(2.5rem, 6vw, 4rem) 0;
-        padding-left: var(--page-indent);
+        grid-template-columns: auto minmax(0, 1fr);
+        padding-block: clamp(1.5rem, 3vw, 2rem);
+        border-block: 1px solid var(--line);
+        align-items: center;
     }
     .platforms h2 {
-        font-family: var(--hand);
-        font-size: 1.5rem;
-        font-weight: 700;
-        line-height: 1.1;
-        letter-spacing: 0;
-        text-transform: none;
+        font-size: var(--step-1);
         color: var(--pandan-deep);
     }
     .platforms ul {
-        margin: 0.55rem 0 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0;
         padding: 0;
         list-style: none;
     }
     .platforms li {
-        display: inline;
+        padding: 0.3rem 0.9rem;
+        border-radius: 999px;
+        background: var(--pandan-mist);
+        font-size: var(--step--1);
         font-weight: 600;
-    }
-    .platforms li:not(:last-child)::after {
-        content: ", ";
-        color: var(--ink-soft);
-        font-weight: 400;
     }
 
     .faq {
         padding-block: clamp(3rem, 7vw, 5rem);
-        padding-left: var(--page-indent);
+    }
+    .faq h2 {
+        position: sticky;
+        top: 7rem;
+        max-width: 10ch;
     }
     .faq-list {
-        max-width: none;
-        margin-top: 1.75rem;
         border-top: 1px solid var(--line);
-        counter-reset: q;
     }
     details {
         border-bottom: 1px solid var(--line);
-        counter-increment: q;
     }
     summary {
         display: grid;
-        grid-template-columns: 2.75rem minmax(0, 1fr) 2rem;
+        grid-template-columns: minmax(0, 1fr) 2rem;
         align-items: baseline;
         padding-block: 1.1rem;
         font-size: var(--step-1);
@@ -619,20 +573,8 @@ const jsonLd = [
     summary::-webkit-details-marker {
         display: none;
     }
-    summary::before {
-        content: counter(q, decimal-leading-zero);
-        font-family: var(--hand);
-        font-size: 1.35rem;
-        font-weight: 700;
-        line-height: 1;
-        color: var(--margin);
-    }
-    summary .q {
-        grid-column: 2;
-    }
     summary::after {
         content: "+";
-        grid-column: 3;
         justify-self: end;
         font-family: var(--hand);
         font-size: 1.8rem;
@@ -648,56 +590,11 @@ const jsonLd = [
         transform: rotate(45deg);
     }
     details p {
-        padding-left: 2.75rem;
         padding-bottom: 1.25rem;
         max-width: 40em;
         color: var(--ink-soft);
     }
 
-    .cta {
-        padding-block: clamp(2.5rem, 6vw, 4.5rem);
-        background: var(--pandan-deep);
-    }
-    .cta-page {
-        --margin-x: 2.9rem;
-        position: relative;
-        max-width: 46rem;
-        margin-inline: auto;
-        padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1.5rem, 5vw, 2.5rem)
-            clamp(2.25rem, 5vw, 3rem) calc(var(--margin-x) + 1.6rem);
-        border-radius: 5px 16px 16px 5px;
-        border-left: 9px solid var(--pandan);
-        background-color: var(--paper-raised);
-        background-image: linear-gradient(
-            90deg,
-            transparent var(--margin-x),
-            var(--margin) var(--margin-x),
-            var(--margin) calc(var(--margin-x) + 1.5px),
-            transparent calc(var(--margin-x) + 1.5px)
-        );
-        box-shadow: 8px 10px 0 rgba(0, 0, 0, 0.16);
-    }
-    .cta-page::before {
-        content: "";
-        position: absolute;
-        top: -1px;
-        right: clamp(1.5rem, 5vw, 3rem);
-        width: 18px;
-        height: 58px;
-        background: var(--kunyit);
-        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
-        filter: drop-shadow(0 1px 0 rgba(28, 42, 32, 0.15));
-        pointer-events: none;
-    }
-    .cta-page h2 {
-        font-size: var(--step-3);
-        max-width: 20ch;
-    }
-    .cta-page p {
-        margin-block: 0.75rem 1.5rem;
-        max-width: 34em;
-        color: var(--ink-soft);
-    }
     @media (max-width: 880px) {
         .how {
             grid-template-columns: minmax(0, 1fr);
@@ -706,35 +603,23 @@ const jsonLd = [
             max-width: 30rem;
         }
         .hero,
-        .honest dl {
-            grid-template-columns: 1fr;
+        .honest dl,
+        .platforms,
+        .faq {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .faq h2 {
+            position: static;
+            max-width: none;
         }
     }
     @media (max-width: 640px) {
-        .cta-page::before {
-            display: none;
-        }
         .steps li {
             grid-template-columns: 2.75rem minmax(0, 1fr);
             column-gap: 0.9rem;
         }
         .steps li::before {
             font-size: 2rem;
-        }
-        summary {
-            grid-template-columns: 2rem minmax(0, 1fr) 1.75rem;
-        }
-        details p {
-            padding-left: 2rem;
-        }
-    }
-    @media (max-width: 480px) {
-        /* Phones: the gutter is margin enough; the extra indent only narrows the text. */
-        .home {
-            --page-indent: 0px;
-        }
-        .cta-page {
-            --margin-x: 2rem;
         }
     }
     @media (max-width: 420px) {

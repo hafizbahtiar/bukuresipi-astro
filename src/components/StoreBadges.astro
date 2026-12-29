@@ -1,15 +1,20 @@
 ---
+import { Image } from "astro:assets";
+import en from "../assets/badges/google-play-en.png";
+import ms from "../assets/badges/google-play-ms.png";
 import { type Lang, STORES, t } from "../i18n";
 
 interface Props {
     lang: Lang;
+    /** "lazy" where the badge is far down the page. */
+    loading?: "eager" | "lazy";
 }
-const { lang } = Astro.props;
+const { lang, loading = "eager" } = Astro.props;
 ---
 
 <a class="play-link" href={STORES.play}>
-    <img src={`/badges/google-play-${lang}.png`} alt={t(lang).home.install}
-        width="646" height="250" />
+    <Image src={{ en, ms }[lang]} alt={t(lang).home.install} {loading}
+        widths={[200, 400, 560]} sizes="12.5rem" />
 </a>
 
 <style>

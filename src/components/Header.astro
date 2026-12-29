@@ -1,6 +1,6 @@
 ---
 import logo from "../assets/logo-mark.svg?raw";
-import { type Lang, pathIn, t } from "../i18n";
+import { type Lang, pathIn, STORES, t } from "../i18n";
 
 interface Props {
     lang: Lang;
@@ -22,11 +22,14 @@ const s = t(lang);
             {nav && <a href="#terokai">{s.nav.explore}</a>}
             {nav && <a href="#soalan">{s.nav.faq}</a>}
             <a
-                class="lang"
+                class:list={["lang", { brief: nav }]}
                 href={pathIn(path, s.other.lang)}
                 hreflang={s.other.lang}
-                lang={s.other.lang}>{s.other.label}</a
+                lang={s.other.lang}
+                aria-label={s.other.label}
+                ><span class="full">{s.other.label}</span>{nav && <span class="short">{s.other.short}</span>}</a
             >
+            {nav && <a class="get" href={STORES.play} aria-label={`${s.nav.get}: ${s.home.install}`}>{s.nav.get}</a>}
         </nav>
     </div>
 </header>
@@ -108,9 +111,40 @@ const s = t(lang);
         border-bottom: 1.5px solid var(--margin);
         transition: border-color 0.2s ease;
     }
+    .short {
+        display: none;
+    }
+    nav .get {
+        padding: 0.45rem 0.95rem;
+        border-radius: 0.5rem;
+        background: var(--pandan);
+        color: #fff;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 0.2s ease;
+    }
+    nav .get:hover {
+        background: var(--pandan-deep);
+        text-decoration: none;
+    }
     @media (max-width: 640px) {
-        nav a:not(.lang) {
+        nav a:not(.lang, .get) {
             display: none;
+        }
+        /* The button needs the room. */
+        .brief .full {
+            display: none;
+        }
+        .brief .short {
+            display: inline;
+        }
+    }
+    @media (max-width: 359.98px) {
+        .word {
+            font-size: 1.2rem;
+        }
+        nav .get {
+            padding-inline: 0.7rem;
         }
     }
 </style>

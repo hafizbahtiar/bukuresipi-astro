@@ -1,0 +1,173 @@
+---
+// The download section. With 3D (src/3d/ending.ts) the phone turns back into the book beside the Google Play button;
+// without it (see Scene3D.astro) the words stand on a page of the exercise book.
+import { type Lang, t } from "../i18n";
+import StoreBadges from "./StoreBadges.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).home;
+---
+
+<section class="cta" id="download">
+    <div class="stage" aria-hidden="true"><canvas data-lang={lang} data-notebook={JSON.stringify(s.notebook)}></canvas></div>
+    <div class="wrap page">
+        <div class="cta-page">
+            <h2>{s.ctaTitle}</h2>
+            <p>{s.ctaText}</p>
+            <StoreBadges lang={lang} loading="lazy" />
+        </div>
+        <div class="room"></div>
+    </div>
+</section>
+
+<script>
+    const section = document.querySelector<HTMLElement>(".cta")!;
+    const canvas = section.querySelector("canvas")!;
+    const root = document.documentElement;
+    let asked = false, scrolled = 0;
+    const open = async () => {
+        if (asked || !root.classList.contains("three-d")) return;
+        asked = true;
+        const off = () => section.classList.add("flat");
+        canvas.addEventListener("webglcontextlost", off);
+        try {
+            const { openEnding } = await import("../3d/ending");
+            await openEnding(section, JSON.parse(canvas.dataset.notebook!), canvas.dataset.lang!);
+            section.classList.add("on");
+        } catch (error) {
+            console.error("3D ending:", error);
+            off();
+        }
+    };
+    const near = (rootMargin: string, go: () => void) => new IntersectionObserver(([entry], watch) => {
+        if (!entry.isIntersecting) return;
+        watch.disconnect();
+        go();
+    }, { rootMargin }).observe(section);
+    // Only where the opening's 3D runs: built in a pause on the way here, never during a scroll; at once if they are close.
+    if (root.classList.contains("three-d")) {
+        addEventListener("scroll", () => { scrolled = performance.now(); }, { passive: true });
+        const pause = () => { if (!asked) void (performance.now() - scrolled > 400 ? open() : setTimeout(pause, 150)); };
+        near("400%", pause);
+        near("100%", open);
+    }
+</script>
+
+<style>
+    .cta {
+        padding-block: clamp(2.5rem, 6vw, 4.5rem);
+        background: var(--pandan-deep);
+    }
+    .cta-page {
+        --margin-x: 2.9rem;
+        position: relative;
+        max-width: 46rem;
+        margin-inline: auto;
+        padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1.5rem, 5vw, 2.5rem)
+            clamp(2.25rem, 5vw, 3rem) calc(var(--margin-x) + 1.6rem);
+        border-radius: 5px 16px 16px 5px;
+        border-left: 9px solid var(--pandan);
+        background-color: var(--paper-raised);
+        background-image: linear-gradient(
+            90deg,
+            transparent var(--margin-x),
+            var(--margin) var(--margin-x),
+            var(--margin) calc(var(--margin-x) + 1.5px),
+            transparent calc(var(--margin-x) + 1.5px)
+        );
+        box-shadow: 8px 10px 0 rgba(0, 0, 0, 0.16);
+    }
+    .cta-page::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        right: clamp(1.5rem, 5vw, 3rem);
+        width: 18px;
+        height: 58px;
+        background: var(--kunyit);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+        filter: drop-shadow(0 1px 0 rgba(28, 42, 32, 0.15));
+        pointer-events: none;
+    }
+    .cta-page h2 {
+        font-size: var(--step-3);
+        max-width: 20ch;
+    }
+    .cta-page p {
+        margin-block: 0.75rem 1.5rem;
+        max-width: 34em;
+        color: var(--ink-soft);
+    }
+    .stage { display: none; }
+    @media (max-width: 640px) {
+        .cta-page::before { display: none; }
+    }
+    @media (max-width: 480px) {
+        .cta-page { --margin-x: 2rem; }
+    }
+
+    :global(html.three-d) .cta:not(.flat) {
+        position: relative;
+        isolation: isolate;
+        /* One screen to read, one more to scroll through. */
+        height: 200svh;
+        padding: 0;
+        background: #f7da80;
+        .stage {
+            display: block;
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity .5s ease;
+        }
+        canvas {
+            display: block;
+            position: sticky;
+            top: 5rem;
+            width: 100%;
+            height: calc(100svh - 5rem);
+        }
+        .page {
+            position: sticky;
+            top: 5rem;
+            z-index: 1;
+            height: calc(100svh - 5rem);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            align-items: center;
+            gap: clamp(1.5rem, 5vw, 4rem);
+            padding-block: 1.25rem;
+            pointer-events: none;
+        }
+        .room { align-self: stretch; }
+        .cta-page {
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            background: none;
+            border: 0;
+            box-shadow: none;
+            pointer-events: auto;
+            &::before { display: none; }
+        }
+        h2 { font-size: var(--step-4); color: var(--pandan-deep); max-width: 12ch; }
+        p { font-size: var(--step-1); line-height: 1.45; color: var(--ink); max-width: 26em; margin-block: 1.1rem 1.6rem; }
+    }
+    .cta.on .stage { opacity: 1 !important; }
+
+    @media (max-height: 560px) and (orientation: landscape) {
+        :global(html.three-d) .cta:not(.flat) {
+            h2 { font-size: var(--step-2); max-width: none; }
+            p { font-size: 1rem; margin-block: .6rem .9rem; }
+        }
+    }
+    /* One column: the words and the button above, the book below. (ending.ts asks the same question.) */
+    @media (max-width: 880px) and (orientation: portrait) {
+        :global(html.three-d) .cta:not(.flat) {
+            .page { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: .75rem; }
+            h2 { font-size: var(--step-3); max-width: none; }
+            p { font-size: 1.05rem; margin-block: .6rem 1rem; }
+        }
+    }
+</style>
